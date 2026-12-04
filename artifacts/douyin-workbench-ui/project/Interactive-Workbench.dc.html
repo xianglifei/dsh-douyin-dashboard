@@ -1,0 +1,1490 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>抖音工作台 · 主面板原型</title>
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+    .dy-root {
+      --dy-bg: #ffffff;
+      --dy-surface: #ffffff;
+      --dy-border: rgba(0, 0, 0, .10);
+      --dy-border-soft: rgba(0, 0, 0, .05);
+      --dy-text: #0f1115;
+      --dy-text-2: #61666b;
+      --dy-text-3: #81858c;
+      --dy-caption: #adb2b8;
+      --dy-hover: rgba(38, 49, 72, .06);
+      --dy-active: rgba(38, 49, 72, .10);
+      --dy-brand: #0f1115;
+      --dy-on-brand: #ffffff;
+      --dy-link: #4176e6;
+      --dy-ok: #22c55e;
+      --dy-warn: #f59e0b;
+      --dy-err: #ec1313;
+      --dy-ok-ink: #13552f;
+      --dy-warn-ink: #7a4b06;
+      --dy-err-ink: #a80f0f;
+      --dy-canvas-dot: rgba(15, 17, 21, .14);
+      --dy-card-shadow:
+        0 1px 2px rgba(15, 23, 42, .05),
+        0 12px 26px -14px rgba(15, 23, 42, .18),
+        0 30px 60px -30px rgba(15, 23, 42, .22),
+        inset 0 1px 0 rgba(255, 255, 255, .38);
+      --dy-shadow: 0 1px 2px rgba(0, 0, 0, .05);
+      --dy-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100vh;
+      min-height: 600px;
+      overflow: hidden;
+      background-color: var(--dy-bg);
+      background-image: radial-gradient(circle, var(--dy-canvas-dot) 1px, transparent 1.15px);
+      background-size: 22px 22px;
+      background-position: 11px 11px;
+      color: var(--dy-text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", sans-serif;
+      font-size: 13px;
+      line-height: 20px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .dy-root.is-dark {
+      --dy-bg: #17181b;
+      --dy-surface: #1e2024;
+      --dy-border: rgba(255, 255, 255, .12);
+      --dy-border-soft: rgba(255, 255, 255, .06);
+      --dy-text: #e6e7e9;
+      --dy-text-2: #9ba0a6;
+      --dy-text-3: #6f747b;
+      --dy-caption: #565b62;
+      --dy-hover: rgba(230, 231, 233, .07);
+      --dy-active: rgba(230, 231, 233, .12);
+      --dy-brand: #e6e7e9;
+      --dy-on-brand: #17181b;
+      --dy-link: #5c8bff;
+      --dy-ok: #4ade80;
+      --dy-warn: #fbbf24;
+      --dy-err: #f87171;
+      --dy-ok-ink: #7ee2a8;
+      --dy-warn-ink: #f0b95c;
+      --dy-err-ink: #f49a9a;
+      --dy-canvas-dot: rgba(230, 231, 233, .14);
+      --dy-card-shadow: none;
+    }
+
+    /* ---- Topbar ---- */
+    .dy-head {
+      flex: none; width: 100%; max-width: 1240px; margin: 0 auto;
+      min-height: 60px; padding: 10px 20px 8px;
+      display: flex; align-items: center; gap: 10px;
+    }
+    .dy-brand { display: flex; align-items: center; gap: 10px; flex: none; }
+    .dy-brand-mark {
+      width: 28px; height: 28px; border-radius: 8px;
+      display: grid; place-items: center;
+      background: var(--dy-brand); color: var(--dy-on-brand);
+      box-shadow: inset 0 0 0 .5px rgba(255,255,255,.14), 0 1px 2px rgba(15,23,42,.18);
+    }
+    .dy-brand-title { font-size: 15px; line-height: 22px; font-weight: 600; letter-spacing: -.012em; }
+    .dy-spacer { flex: 1; }
+
+    /* ---- Buttons ---- */
+    .dy-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      height: 30px; padding: 0 10px;
+      border: 1px solid transparent; border-radius: 8px;
+      background: transparent; color: var(--dy-text-2);
+      font-size: 12.5px; line-height: 1; font-weight: 400; white-space: nowrap; cursor: pointer;
+      transition: background .12s ease, color .12s ease, border-color .12s ease;
+    }
+    .dy-btn:hover { background: var(--dy-hover); color: var(--dy-text); }
+    .dy-btn-outline {
+      background: var(--dy-surface); border-color: var(--dy-border); color: var(--dy-text);
+      box-shadow: var(--dy-shadow);
+    }
+    .dy-btn-outline:hover { background: var(--dy-hover); }
+    .dy-btn-primary {
+      padding: 0 12px; background: var(--dy-brand); color: var(--dy-on-brand); font-weight: 500;
+      box-shadow: 0 1px 2px rgba(15,23,42,.18);
+    }
+    .dy-btn-primary:hover { opacity: .88; background: var(--dy-brand); color: var(--dy-on-brand); }
+    .dy-status-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--dy-ok); flex: none; }
+
+    /* ---- Dual Floating Cards ---- */
+    .dy-body {
+      flex: 1; min-height: 0;
+      width: 100%; max-width: 1240px; margin: 0 auto;
+      padding: 0 20px 20px;
+      display: flex; align-items: stretch; gap: 22px;
+    }
+    .dy-card {
+      min-width: 0; min-height: 0;
+      display: flex; flex-direction: column;
+      background: var(--dy-surface);
+      border: 1px solid var(--dy-border);
+      border-radius: 14px;
+      box-shadow: var(--dy-card-shadow);
+      overflow: hidden;
+    }
+    .dy-left { flex: 0 0 312px; }
+    .dy-right { flex: 1; }
+    .dy-publish-card { flex: 1; max-width: 760px; margin: 0 auto; }
+
+    /* ---- Left Card ---- */
+    .dy-left-head {
+      flex: none; padding: 12px 12px 10px;
+      border-bottom: 1px solid var(--dy-border-soft);
+    }
+    .dy-tabs {
+      display: flex; align-items: center; gap: 2px;
+      padding: 2px; border-radius: 9px;
+      background: rgba(128, 134, 142, .10);
+    }
+    .dy-tab {
+      flex: 1; min-width: 0; height: 26px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border: 0; border-radius: 7px;
+      background: transparent; color: var(--dy-text-2);
+      font-size: 11.5px; line-height: 1; cursor: pointer; white-space: nowrap;
+      transition: background .12s ease, color .12s ease;
+    }
+    .dy-tab-active {
+      background: var(--dy-surface); color: var(--dy-text); font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15,23,42,.12);
+    }
+    .dy-left-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px 12px; }
+    .dy-ghead {
+      position: sticky; top: 0; z-index: 2;
+      display: flex; align-items: center; justify-content: space-between;
+      height: 26px; padding: 0 4px;
+      font-size: 11px; font-weight: 500; color: var(--dy-text-2);
+      background: var(--dy-surface);
+    }
+
+    /* ---- Left 2-Column Vertical Poster Grid (作品 & 搜爆款) ---- */
+    .dy-poster-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 9px;
+      padding-top: 4px;
+    }
+    .dy-poster {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 2px solid transparent;
+      padding: 0;
+      cursor: pointer;
+      text-align: left;
+      background: #1a1d24;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+      transition: transform .12s ease, border-color .12s ease;
+    }
+    .dy-poster-active {
+      border-color: var(--dy-brand);
+      box-shadow: 0 0 0 2px rgba(15, 17, 21, .16);
+    }
+    .dy-poster-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 7px 7px 0;
+    }
+    .dy-poster-tag {
+      font-size: 10px; line-height: 1; font-weight: 600;
+      padding: 3px 6px; border-radius: 5px;
+      background: rgba(0, 0, 0, .42);
+    }
+    .dy-poster-check {
+      width: 18px; height: 18px; border-radius: 999px;
+      background: #ffffff; color: #0f1115;
+      display: grid; place-items: center;
+      font-size: 11px; font-weight: 700;
+    }
+    .dy-poster-bot {
+      padding: 22px 8px 8px;
+      background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.78) 100%);
+    }
+    .dy-poster-title {
+      font-size: 12px; line-height: 16px; font-weight: 600;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+      text-shadow: 0 1px 2px rgba(0,0,0,.4);
+    }
+    .dy-poster-metric {
+      margin-top: 4px;
+      font-size: 11px; line-height: 1; opacity: .9;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---- Left Search Box (专属「搜爆款」Tab) ---- */
+    .dy-local-search { display: flex; gap: 6px; padding: 2px 0 8px; }
+    .dy-local-search-box {
+      flex: 1; display: flex; align-items: center; gap: 6px;
+      height: 32px; padding: 0 9px;
+      border-radius: 9px; border: 1px solid var(--dy-border);
+      background: var(--dy-surface);
+    }
+    .dy-local-search-box:focus-within { border-color: var(--dy-link); }
+    .dy-local-search-box input {
+      flex: 1; min-width: 0; border: 0; outline: 0; background: transparent;
+      color: var(--dy-text); font-size: 12.5px;
+    }
+    .dy-mini-chips { display: flex; flex-wrap: wrap; gap: 5px; padding: 0 0 8px; }
+    .dy-mini-chip {
+      height: 22px; padding: 0 8px; border-radius: 999px;
+      border: 1px solid var(--dy-border); background: transparent;
+      color: var(--dy-text-2); font-size: 11px; cursor: pointer;
+    }
+    .dy-mini-chip-on {
+      background: var(--dy-brand); color: var(--dy-on-brand); border-color: var(--dy-brand); font-weight: 500;
+    }
+
+    /* ---- Category Menu Rows (足迹 & AI 分身) ---- */
+    .dy-row {
+      display: grid; grid-template-columns: 16px minmax(0, 1fr); column-gap: 8px;
+      width: 100%; margin: 0 0 2px; padding: 8px 9px;
+      border: 1px solid transparent; border-radius: 9px;
+      background: transparent; text-align: left; cursor: pointer; color: var(--dy-text);
+      transition: background .12s ease, border-color .12s ease;
+    }
+    .dy-row:hover { background: var(--dy-hover); }
+    .dy-row-active { background: var(--dy-active); border-color: var(--dy-border-soft); }
+    .dy-row-ico { margin-top: 2px; display: flex; align-items: center; justify-content: center; color: var(--dy-ok-ink); }
+    .dy-row-ico-warn { color: var(--dy-warn-ink); }
+    .dy-row-title {
+      font-size: 13px; line-height: 18px; font-weight: 500;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .dy-row-active .dy-row-title { font-weight: 600; }
+    .dy-row-sub {
+      font-size: 11px; line-height: 15px; color: var(--dy-text-2);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;
+    }
+    .dy-left-foot {
+      flex: none; padding: 8px 12px;
+      border-top: 1px solid var(--dy-border-soft);
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 11px; color: var(--dy-text-2);
+    }
+
+    /* ---- Right Card ---- */
+    .dy-detail-head {
+      flex: none; padding: 16px 24px 12px;
+      border-bottom: 1px solid var(--dy-border-soft);
+      background: var(--dy-surface);
+    }
+    .dy-detail-head-inner { width: 100%; max-width: 680px; margin: 0 auto; }
+    .dy-detail-top { display: flex; align-items: center; gap: 10px; }
+    .dy-detail-title {
+      flex: 1; min-width: 0; margin: 0;
+      font-size: 17px; line-height: 24px; font-weight: 600; letter-spacing: -.015em;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .dy-actions { display: flex; align-items: center; gap: 6px; flex: none; }
+    .dy-detail-meta {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 6px 8px;
+      margin-top: 6px; font-size: 12px; line-height: 18px; color: var(--dy-text-2);
+      font-variant-numeric: tabular-nums;
+    }
+    .dy-sep { width: 2px; height: 2px; border-radius: 50%; background: var(--dy-caption); }
+    .dy-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      height: 20px; padding: 0 7px; border-radius: 999px; font-size: 11px; font-weight: 500;
+    }
+    .dy-pill-ok { background: rgba(34, 197, 94, .13); color: var(--dy-ok-ink); }
+    .dy-pill-warn { background: rgba(245, 158, 11, .14); color: var(--dy-warn-ink); }
+    .dy-pill-muted { background: rgba(128, 134, 142, .14); color: var(--dy-text-2); }
+    .dy-delivery {
+      display: flex; flex-wrap: wrap; gap: 4px 14px;
+      margin-top: 7px; font-size: 11.5px; line-height: 16px; color: var(--dy-text-2);
+    }
+    .dy-check-ink { color: var(--dy-ok-ink); font-weight: 600; }
+
+    .dy-detail-scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 18px 24px 32px; }
+    .dy-detail-body { width: 100%; max-width: 680px; margin: 0 auto; }
+
+    /* ---- Hero Cover + Stats ---- */
+    .dy-hero-row { display: flex; gap: 16px; align-items: stretch; }
+    .dy-cover-lg {
+      position: relative; width: 96px; height: 128px; flex: none;
+      border-radius: 10px; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: space-between;
+      padding: 8px; color: #ffffff;
+      border: 1px solid rgba(0, 0, 0, .10);
+    }
+    .dy-cover-badge {
+      align-self: flex-start; font-size: 10px; font-weight: 600; line-height: 1;
+      padding: 3px 6px; border-radius: 5px; background: rgba(0, 0, 0, .42);
+    }
+    .dy-cover-foot {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 10.5px; font-weight: 600;
+    }
+    .dy-stat-grid-2x2 {
+      flex: 1; min-width: 0;
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+    }
+    .dy-stat {
+      padding: 10px 13px; border-radius: 10px;
+      border: 1px solid var(--dy-border-soft);
+      background: rgba(128, 134, 142, .04);
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    .dy-stat-k { font-size: 11.5px; color: var(--dy-text-2); }
+    .dy-stat-v { font-size: 18px; line-height: 24px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums; }
+
+    /* ---- Footprint 3-Column Vertical 3:4 Poster Wall ---- */
+    .dy-fp-grid-vert {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+    .dy-fp-vert-card {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 3 / 4;
+      border-radius: 11px;
+      overflow: hidden;
+      border: 1px solid rgba(0, 0, 0, .10);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+    }
+    .dy-fp-vert-top {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 9px 9px 0;
+    }
+    .dy-fp-open {
+      border: 0; border-radius: 6px; padding: 3px 6px;
+      background: rgba(0, 0, 0, .42); color: #ffffff;
+      font-size: 10.5px; cursor: pointer;
+    }
+    .dy-fp-vert-bot {
+      padding: 28px 10px 10px;
+      background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,.82) 100%);
+    }
+    .dy-fp-vert-title {
+      font-size: 12.5px; line-height: 17px; font-weight: 600;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .dy-fp-vert-meta {
+      margin-top: 5px; display: flex; align-items: center; justify-content: space-between;
+      font-size: 10.5px; opacity: .88; font-variant-numeric: tabular-nums;
+    }
+
+    .dy-sec-title {
+      display: flex; align-items: center; gap: 10px;
+      margin: 18px 0 10px; font-size: 14px; line-height: 20px; font-weight: 600;
+    }
+    .dy-sec-title::after { content: ''; flex: 1; height: 1px; background: var(--dy-border-soft); }
+    .dy-quote {
+      padding: 12px 15px; border-radius: 10px;
+      background: rgba(128, 134, 142, .06); border: 1px solid var(--dy-border-soft);
+    }
+    .dy-quote-label { font-size: 11px; font-weight: 600; letter-spacing: .04em; color: var(--dy-text-2); margin-bottom: 4px; }
+    .dy-quote-text { font-size: 13.5px; line-height: 1.72; color: var(--dy-text); }
+    .dy-comment-card {
+      padding: 11px 13px; border-radius: 10px; border: 1px solid var(--dy-border-soft); margin-bottom: 9px;
+    }
+    .dy-comment-card-active {
+      border-color: var(--dy-border);
+      background: rgba(128, 134, 142, .03);
+    }
+    .dy-comment-top {
+      display: flex; align-items: center; justify-content: space-between;
+      font-size: 12px; color: var(--dy-text-2); margin-bottom: 4px;
+    }
+    .dy-comment-user { font-weight: 600; color: var(--dy-text); }
+    .dy-comment-text { font-size: 13px; line-height: 20px; color: var(--dy-text); }
+    .dy-inline-composer {
+      margin-top: 10px; padding-top: 10px;
+      border-top: 1px solid var(--dy-border-soft);
+    }
+    .dy-top-composer {
+      margin-bottom: 12px; padding: 12px 13px; border-radius: 11px;
+      border: 1px solid var(--dy-border); background: rgba(128, 134, 142, .03);
+    }
+    .dy-reply-bar { display: flex; gap: 7px; align-items: center; }
+    .dy-input {
+      flex: 1; height: 32px; padding: 0 10px;
+      border-radius: 9px; border: 1px solid var(--dy-border);
+      background: var(--dy-surface); color: var(--dy-text); font-size: 12.5px; outline: 0;
+    }
+    .dy-input:focus { border-color: var(--dy-link); }
+    .dy-textarea {
+      width: 100%; min-height: 88px; padding: 10px 12px;
+      border-radius: 10px; border: 1px solid var(--dy-border);
+      background: var(--dy-surface); color: var(--dy-text);
+      font-size: 13.5px; line-height: 1.7; font-family: inherit; resize: vertical; outline: 0;
+    }
+    .dy-scene-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 14px; border-radius: 11px; border: 1px solid var(--dy-border); margin-bottom: 10px;
+    }
+    .dy-scene-info { min-width: 0; flex: 1; }
+    .dy-scene-name { font-size: 14px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .dy-scene-desc { font-size: 12px; color: var(--dy-text-2); margin-top: 2px; }
+    .dy-scene-ctrl { display: flex; align-items: center; gap: 8px; flex: none; }
+    .dy-mode-seg { display: inline-flex; padding: 2px; border-radius: 8px; background: rgba(128, 134, 142, .10); }
+    .dy-mode-opt {
+      height: 24px; padding: 0 8px; border: 0; border-radius: 6px;
+      background: transparent; color: var(--dy-text-2); font-size: 11.5px; cursor: pointer;
+    }
+    .dy-mode-opt-on {
+      background: var(--dy-surface); color: var(--dy-text); font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15,23,42,.12);
+    }
+    .dy-gate {
+      padding: 12px 14px; border-radius: 11px;
+      border: 1px solid rgba(245, 158, 11, .32); background: rgba(245, 158, 11, .06); margin-top: 12px;
+    }
+    .dy-gate-title { font-size: 12.5px; font-weight: 600; color: var(--dy-warn-ink); }
+    .dy-gate-desc { font-size: 12px; color: var(--dy-text-2); margin-top: 3px; line-height: 18px; }
+    .dy-toast {
+      position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 30;
+      padding: 9px 14px; border-radius: 10px; background: #2b2d30; color: #ffffff;
+      font-size: 12px; box-shadow: 0 8px 28px rgba(0,0,0,.18);
+    }
+  </style>
+</helmet>
+
+<div class="{{rootClass}}">
+  <!-- 顶栏：极简双动作 -->
+  <header class="dy-head">
+    <div class="dy-brand">
+      <span class="dy-brand-mark">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12.5 3.5v8.2a3.3 3.3 0 1 1-2.5-3.2"/>
+          <path d="M12.5 5.2c1.1 1.4 2.5 2.1 4 2.2"/>
+        </svg>
+      </span>
+      <span class="dy-brand-title">抖音工作台</span>
+    </div>
+
+    <div class="dy-spacer"></div>
+
+    <sc-if value="{{isNotPublish}}" hint-placeholder-val="{{true}}">
+      <button class="dy-btn dy-btn-outline" onClick="{{openPublish}}"><span>+ 上传投稿</span></button>
+    </sc-if>
+    <sc-if value="{{showPublishView}}" hint-placeholder-val="{{false}}">
+      <button class="dy-btn dy-btn-outline" onClick="{{closePublish}}"><span>← 返回工作台</span></button>
+    </sc-if>
+
+    <button class="dy-btn dy-btn-outline" onClick="{{openAccount}}">
+      <span class="dy-status-dot"></span>
+      <span>飞行电台 · 1.2w 粉</span>
+    </button>
+  </header>
+
+  <!-- 主体：常规态为浮起双卡，上传投稿态切换为专注单卡 -->
+  <div class="dy-body">
+    <!-- 左卡（上传投稿时隐藏） -->
+    <sc-if value="{{isNotPublish}}" hint-placeholder-val="{{true}}">
+    <section class="dy-card dy-left">
+      <div class="dy-left-head">
+        <div class="dy-tabs" role="tablist">
+          <button class="{{tabVideosClass}}" onClick="{{pickTabVideos}}">作品</button>
+          <button class="{{tabFootprintClass}}" onClick="{{pickTabFootprint}}">足迹</button>
+          <button class="{{tabAvatarClass}}" onClick="{{pickTabAvatar}}">AI 分身</button>
+          <button class="{{tabSearchClass}}" onClick="{{pickTabSearch}}">搜爆款</button>
+        </div>
+      </div>
+
+      <div class="dy-left-scroll">
+        <!-- Tab 1: 作品 -> 双列 3:4 竖屏封面卡片网格（无重复数字） -->
+        <sc-if value="{{isTabVideos}}" hint-placeholder-val="{{true}}">
+          <div class="dy-ghead">
+            <span>已发布作品</span>
+            <span>4 条</span>
+          </div>
+          <div class="dy-poster-grid">
+            <sc-for list="{{videoRows}}" as="row" hint-placeholder-count="4">
+              <button class="{{row.cls}}" style="{{row.coverBg}}" onClick="{{row.pick}}">
+                <div class="dy-poster-top">
+                  <span class="dy-poster-tag">{{row.tag}}</span>
+                  <sc-if value="{{row.isSelected}}" hint-placeholder-val="{{false}}">
+                    <span class="dy-poster-check">✓</span>
+                  </sc-if>
+                </div>
+                <div class="dy-poster-bot">
+                  <div class="dy-poster-title">{{row.title}}</div>
+                  <div class="dy-poster-metric">▶ {{row.plays}}</div>
+                </div>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+
+        <!-- Tab 2: 足迹 -->
+        <sc-if value="{{isTabFootprint}}" hint-placeholder-val="{{false}}">
+          <div class="dy-ghead">
+            <span>个人记录与关系</span>
+            <span>4 类</span>
+          </div>
+          <sc-for list="{{footprintRows}}" as="row" hint-placeholder-count="4">
+            <button class="{{row.cls}}" onClick="{{row.pick}}">
+              <span class="dy-row-ico">
+                <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 4h10v13l-5-3-5 3V4z"/>
+                </svg>
+              </span>
+              <span style="min-width: 0;">
+                <div class="dy-row-title">{{row.title}}</div>
+                <div class="dy-row-sub">{{row.sub}}</div>
+              </span>
+            </button>
+          </sc-for>
+        </sc-if>
+
+        <!-- Tab 3: AI 分身 -->
+        <sc-if value="{{isTabAvatar}}" hint-placeholder-val="{{false}}">
+          <div class="dy-ghead">
+            <span>分身控制中心</span>
+            <span>4 项</span>
+          </div>
+          <sc-for list="{{avatarRows}}" as="row" hint-placeholder-count="4">
+            <button class="{{row.cls}}" onClick="{{row.pick}}">
+              <span class="{{row.icoCls}}">
+                <svg width="14" height="14" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="10" cy="7.5" r="3"/>
+                  <path d="M4.5 16c.8-2.6 2.8-4 5.5-4s4.7 1.4 5.5 4"/>
+                </svg>
+              </span>
+              <span style="min-width: 0;">
+                <div class="dy-row-title">{{row.title}}</div>
+                <div class="dy-row-sub">{{row.sub}}</div>
+              </span>
+            </button>
+          </sc-for>
+        </sc-if>
+
+        <!-- Tab 4: 搜爆款 -> 内置搜索框 + 双列 3:4 竖屏封面卡片 -->
+        <sc-if value="{{isTabSearch}}" hint-placeholder-val="{{false}}">
+          <div class="dy-local-search">
+            <div class="dy-local-search-box">
+              <svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" style="color: var(--dy-text-3); flex: none;">
+                <circle cx="9" cy="9" r="5.5"/>
+                <path d="M13.5 13.5L17 17" stroke-linecap="round"/>
+              </svg>
+              <input type="text" value="{{searchQuery}}" onChange="{{onSearchInput}}" placeholder="搜视频、图文、达人…" />
+            </div>
+            <button class="dy-btn dy-btn-primary" style="height: 32px; padding: 0 10px;" onClick="{{runSearch}}">搜索</button>
+          </div>
+          <div class="dy-mini-chips">
+            <button class="{{chipVideoCls}}" onClick="{{pickFilterVideo}}">视频</button>
+            <button class="{{chipAllCls}}" onClick="{{pickFilterAll}}">综合</button>
+            <button class="{{chipImgCls}}" onClick="{{pickFilterImg}}">图文</button>
+            <button class="{{chipUserCls}}" onClick="{{pickFilterUser}}">用户</button>
+            <button class="{{chipVisionCls}}" onClick="{{pickFilterVision}}">以图搜图</button>
+          </div>
+          <div class="dy-ghead">
+            <span>{{searchResultLabel}}</span>
+            <span>4 条</span>
+          </div>
+          <div class="dy-poster-grid">
+            <sc-for list="{{searchRows}}" as="row" hint-placeholder-count="4">
+              <button class="{{row.cls}}" style="{{row.coverBg}}" onClick="{{row.pick}}">
+                <div class="dy-poster-top">
+                  <span class="dy-poster-tag">{{row.tag}}</span>
+                  <sc-if value="{{row.isSelected}}" hint-placeholder-val="{{false}}">
+                    <span class="dy-poster-check">✓</span>
+                  </sc-if>
+                </div>
+                <div class="dy-poster-bot">
+                  <div class="dy-poster-title">{{row.title}}</div>
+                  <div class="dy-poster-metric">♥ {{row.likes}}</div>
+                </div>
+              </button>
+            </sc-for>
+          </div>
+        </sc-if>
+      </div>
+
+      <div class="dy-left-foot">
+        <span>douyin-open-cli v1.0.4</span>
+        <span>23/23 权限就绪</span>
+      </div>
+    </section>
+    </sc-if>
+
+    <!-- 右卡（上传投稿时居中变为单卡） -->
+    <section class="{{rightCardCls}}">
+      <!-- 视图 A: 作品详情 -->
+      <sc-if value="{{showVideoDetail}}" hint-placeholder-val="{{true}}">
+        <div class="dy-detail-head">
+          <div class="dy-detail-head-inner">
+            <div class="dy-detail-top">
+              <h2 class="dy-detail-title">{{activeVideo.title}}</h2>
+              <div class="dy-actions">
+                <button class="dy-btn" onClick="{{openInDouyin}}">在抖音打开 ↗</button>
+                <button class="dy-btn dy-btn-primary" onClick="{{sendOwnVideoToChat}}">发给 AI 分析</button>
+              </div>
+            </div>
+            <div class="dy-detail-meta">
+              <span>{{activeVideo.time}}</span>
+              <span class="dy-sep"></span>
+              <span>时长 {{activeVideo.duration}}</span>
+              <span class="dy-pill dy-pill-ok">已发布</span>
+            </div>
+            <div class="dy-delivery">
+              <span><span class="dy-check-ink">✓</span> 封面与互动数据已同步</span>
+              <span><span class="dy-check-ink">✓</span> {{activeVideo.commentsCount}} 条评论与二级回复已拉取</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dy-detail-scroll">
+          <div class="dy-detail-body">
+            <div class="dy-hero-row">
+              <div class="dy-cover-lg" style="{{activeVideo.coverBg}}">
+                <span class="dy-cover-badge">{{activeVideo.tag}}</span>
+                <div class="dy-cover-foot">
+                  <span>封面预览</span>
+                  <span>{{activeVideo.duration}}</span>
+                </div>
+              </div>
+              <div class="dy-stat-grid-2x2">
+                <div class="dy-stat">
+                  <div class="dy-stat-k">播放量</div>
+                  <div class="dy-stat-v">{{activeVideo.plays}}</div>
+                </div>
+                <div class="dy-stat">
+                  <div class="dy-stat-k">点赞</div>
+                  <div class="dy-stat-v">{{activeVideo.likes}}</div>
+                </div>
+                <div class="dy-stat">
+                  <div class="dy-stat-k">评论</div>
+                  <div class="dy-stat-v">{{activeVideo.commentsCount}}</div>
+                </div>
+                <div class="dy-stat">
+                  <div class="dy-stat-k">收藏</div>
+                  <div class="dy-stat-v">{{activeVideo.favs}}</div>
+                </div>
+              </div>
+            </div>
+
+            <div style="display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 18px 0 10px;">
+              <h3 class="dy-sec-title" style="margin: 0; flex: 1;">评论区（点「回复 TA」使用 AI 快捷回复）</h3>
+              <button class="dy-btn dy-btn-outline" style="height: 26px; padding: 0 9px; font-size: 11.5px;" onClick="{{toggleTopComment}}">+ 发表评论</button>
+            </div>
+
+            <!-- 仅当点击右上角「发表评论」时展开：纯手动发一级评论，不含 AI 拟回复 -->
+            <sc-if value="{{showTopComposer}}" hint-placeholder-val="{{false}}">
+              <div class="dy-top-composer">
+                <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; font-size: 12px; color: var(--dy-text-2);">
+                  <span>发表一级主题评论（comment create）</span>
+                  <button class="dy-btn" style="height: 22px; padding: 0 6px; font-size: 11px;" onClick="{{closeTopComment}}">取消</button>
+                </div>
+                <div class="dy-reply-bar">
+                  <input class="dy-input" type="text" value="{{topCommentDraft}}" onChange="{{onTopCommentDraft}}" placeholder="写一条补充说明或置顶评论…" />
+                  <button class="dy-btn dy-btn-primary" onClick="{{submitTopComment}}">确认发表</button>
+                </div>
+              </div>
+            </sc-if>
+
+            <sc-for list="{{activeVideoComments}}" as="c" hint-placeholder-count="3">
+              <div class="{{c.cardCls}}">
+                <div class="dy-comment-top">
+                  <span class="dy-comment-user">{{c.user}}</span>
+                  <div style="display: flex; align-items: center; gap: 8px;">
+                    <span>{{c.time}} · {{c.likes}} 赞</span>
+                    <button class="dy-btn" style="height: 22px; padding: 0 7px; font-size: 11.5px;" onClick="{{c.pickReply}}">{{c.btnText}}</button>
+                  </div>
+                </div>
+                <div class="dy-comment-text">{{c.text}}</div>
+                <sc-if value="{{c.hasSub}}" hint-placeholder-val="{{false}}">
+                  <div style="margin-top: 7px; padding: 7px 10px; border-radius: 8px; background: rgba(128,134,142,.06); font-size: 12px; color: var(--dy-text-2);">
+                    <b>{{c.subUser}}</b>：{{c.subText}}
+                  </div>
+                </sc-if>
+
+                <!-- 仅在点击该条评论的「回复 TA」后，才在当前评论下方展开快捷回复 + AI 拟回复 -->
+                <sc-if value="{{c.isReplying}}" hint-placeholder-val="{{false}}">
+                  <div class="dy-inline-composer">
+                    <div class="dy-reply-bar">
+                      <input class="dy-input" type="text" value="{{replyDraft}}" onChange="{{onReplyDraft}}" placeholder="回复该观众，或点「AI 拟回复」…" />
+                      <button class="dy-btn dy-btn-outline" onClick="{{aiDraftReply}}">AI 拟回复</button>
+                      <button class="dy-btn dy-btn-primary" onClick="{{submitReply}}">确认回复</button>
+                    </div>
+                  </div>
+                </sc-if>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- 视图 B: 新建投稿向导（专注单卡 + 返回按钮） -->
+      <sc-if value="{{showPublishView}}" hint-placeholder-val="{{false}}">
+        <div class="dy-detail-head">
+          <div class="dy-detail-head-inner">
+            <div class="dy-detail-top">
+              <button class="dy-btn dy-btn-outline" style="padding: 0 9px;" onClick="{{closePublish}}">← 返回</button>
+              <h2 class="dy-detail-title">新建视频投稿</h2>
+              <div class="dy-actions">
+                <button class="dy-btn" onClick="{{runDryRun}}">本地预览</button>
+                <button class="dy-btn dy-btn-primary" onClick="{{confirmPublish}}">确认投稿</button>
+              </div>
+            </div>
+            <div class="dy-detail-meta">
+              <span>目标账号：飞行电台</span>
+              <span class="dy-sep"></span>
+              <span class="dy-pill dy-pill-warn">写操作 · 需人工确认</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dy-detail-scroll">
+          <div class="dy-detail-body">
+            <h3 class="dy-sec-title" style="margin-top: 0;">1. 视频与自定义封面</h3>
+            <div class="dy-scene-row">
+              <div class="dy-scene-info">
+                <div class="dy-scene-name">ep24_dsh_douyin_plugin.mp4</div>
+                <div class="dy-scene-desc">1920×1080 · 142 MB · video upload → video publish</div>
+              </div>
+              <button class="dy-btn dy-btn-outline" onClick="{{toastPickFile}}">更换文件</button>
+            </div>
+            <div class="dy-scene-row">
+              <div class="dy-scene-info">
+                <div class="dy-scene-name">封面：cover_ep24.webp（或截取第 2.3 秒帧）</div>
+                <div class="dy-scene-desc">自定义封面先调用 video upload-image 获取 image_id</div>
+              </div>
+              <button class="dy-btn dy-btn-outline" onClick="{{toastPickCover}}">更换封面</button>
+            </div>
+
+            <h3 class="dy-sec-title">2. 投稿文案与话题</h3>
+            <textarea class="dy-textarea" value="{{publishText}}" onChange="{{onPublishText}}"></textarea>
+
+            <div class="dy-gate">
+              <div class="dy-gate-title">发布前安全闸门</div>
+              <div class="dy-gate-desc">点击「确认投稿」前不会提前上传文件；若超时或结果未明将先核对作品列表，绝不自动重发导致重复投稿。</div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- 视图 C: 足迹（3 列 3:4 竖屏抖音封面墙 / 点封面原地进视频详情） -->
+      <sc-if value="{{showFootprintDetail}}" hint-placeholder-val="{{false}}">
+        <!-- 足迹 · 列表态（封面墙或搜索词） -->
+        <sc-if value="{{isFootprintList}}" hint-placeholder-val="{{true}}">
+          <div class="dy-detail-head">
+            <div class="dy-detail-head-inner">
+              <div class="dy-detail-top">
+                <h2 class="dy-detail-title">{{activeFootprint.title}}</h2>
+                <div class="dy-actions">
+                  <button class="dy-btn dy-btn-outline" onClick="{{refreshFootprint}}">刷新列表</button>
+                </div>
+              </div>
+              <div class="dy-detail-meta">
+                <span>对应命令：{{activeFootprint.cmd}}</span>
+                <span class="dy-sep"></span>
+                <span>点任意封面查看详情与完整文字稿</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dy-detail-scroll">
+            <div class="dy-detail-body">
+              <sc-if value="{{isFootprintMedia}}" hint-placeholder-val="{{true}}">
+                <div class="dy-fp-grid-vert">
+                  <sc-for list="{{activeFootprintItems}}" as="it" hint-placeholder-count="6">
+                    <div class="dy-fp-vert-card" style="{{it.coverBg}} cursor: pointer;" onClick="{{it.openDetail}}">
+                      <div class="dy-fp-vert-top">
+                        <span class="dy-poster-tag">{{it.badge}}</span>
+                      </div>
+                      <div class="dy-fp-vert-bot">
+                        <div class="dy-fp-vert-title">{{it.title}}</div>
+                        <div class="dy-fp-vert-meta">
+                          <span>@{{it.author}}</span>
+                          <span>{{it.meta}}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </sc-for>
+                </div>
+              </sc-if>
+
+              <sc-if value="{{isFootprintWords}}" hint-placeholder-val="{{false}}">
+                <h3 class="dy-sec-title" style="margin-top: 0;">近期搜索历史词（点击直接去「搜爆款」）</h3>
+                <div class="dy-mini-chips" style="padding: 0 0 14px;">
+                  <button class="dy-mini-chip" onClick="{{jumpSearchWord1}}">DSH 插件开发</button>
+                  <button class="dy-mini-chip" onClick="{{jumpSearchWord2}}">AI 分身实测</button>
+                  <button class="dy-mini-chip" onClick="{{jumpSearchWord3}}">MLX 本地字幕</button>
+                </div>
+                <h3 class="dy-sec-title">关注与互关概览</h3>
+                <div class="dy-comment-card">
+                  <div class="dy-comment-top">
+                    <span class="dy-comment-user">关注 128 人 · 互关 34 人 · 粉丝 1.2w</span>
+                    <span>user following / mutuals</span>
+                  </div>
+                  <div class="dy-comment-text">互关列表仅展示同样授权了对应权限的账号（遵循抖音隐私控制）。</div>
+                </div>
+              </sc-if>
+            </div>
+          </div>
+        </sc-if>
+
+        <!-- 足迹 · 单条视频详情态（统一右上角双按钮 + ← 返回） -->
+        <sc-if value="{{isFootprintItemDetail}}" hint-placeholder-val="{{false}}">
+          <div class="dy-detail-head">
+            <div class="dy-detail-head-inner">
+              <div class="dy-detail-top">
+                <button class="dy-btn dy-btn-outline" style="padding: 0 9px;" onClick="{{backToFootprintList}}">← 返回</button>
+                <h2 class="dy-detail-title">{{selectedFpItem.title}}</h2>
+                <div class="dy-actions">
+                  <button class="dy-btn" onClick="{{openInDouyin}}">在抖音打开 ↗</button>
+                  <button class="dy-btn dy-btn-primary" onClick="{{sendFootprintItemToChat}}">发给 AI 分析</button>
+                </div>
+              </div>
+              <div class="dy-detail-meta">
+                <span>作者：@{{selectedFpItem.author}}</span>
+                <span class="dy-sep"></span>
+                <span>来自：{{activeFootprint.title}}</span>
+                <span class="dy-pill dy-pill-ok">{{selectedFpItem.meta}}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="dy-detail-scroll">
+            <div class="dy-detail-body">
+              <div class="dy-hero-row">
+                <div class="dy-cover-lg" style="{{selectedFpItem.coverBg}}">
+                  <span class="dy-cover-badge">{{selectedFpItem.badge}}</span>
+                  <div class="dy-cover-foot">
+                    <span>封面预览</span>
+                    <span>{{selectedFpItem.meta}}</span>
+                  </div>
+                </div>
+                <div class="dy-stat-grid-2x2">
+                  <div class="dy-stat">
+                    <div class="dy-stat-k">点赞</div>
+                    <div class="dy-stat-v">{{selectedFpItem.likes}}</div>
+                  </div>
+                  <div class="dy-stat">
+                    <div class="dy-stat-k">收藏</div>
+                    <div class="dy-stat-v">{{selectedFpItem.favs}}</div>
+                  </div>
+                  <div class="dy-stat">
+                    <div class="dy-stat-k">评论</div>
+                    <div class="dy-stat-v">{{selectedFpItem.comments}}</div>
+                  </div>
+                  <div class="dy-stat">
+                    <div class="dy-stat-k">记录来源</div>
+                    <div class="dy-stat-v" style="font-size: 14px;">{{activeFootprint.title}}</div>
+                  </div>
+                </div>
+              </div>
+
+              <h3 class="dy-sec-title">完整文字稿</h3>
+              <div class="dy-quote">
+                <div class="dy-quote-label">由抖音服务端提取的视频语音/字幕文本（video text）</div>
+                <div class="dy-quote-text">{{selectedFpItem.transcript}}</div>
+              </div>
+            </div>
+          </div>
+        </sc-if>
+      </sc-if>
+
+      <!-- 视图 D: AI 分身 -->
+      <sc-if value="{{showAvatarDetail}}" hint-placeholder-val="{{false}}">
+        <div class="dy-detail-head">
+          <div class="dy-detail-head-inner">
+            <div class="dy-detail-top">
+              <h2 class="dy-detail-title">{{activeAvatarTitle}}</h2>
+              <div class="dy-actions">
+                <button class="dy-btn" onClick="{{refreshAvatar}}">刷新状态</button>
+                <button class="dy-btn dy-btn-primary" onClick="{{avatarPrimaryAction}}">{{activeAvatarCta}}</button>
+              </div>
+            </div>
+            <div class="dy-detail-meta">
+              <span>账号：飞行电台</span>
+              <span class="dy-sep"></span>
+              <span class="dy-pill dy-pill-ok">2 个场景生效中</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dy-detail-scroll">
+          <div class="dy-detail-body">
+            <sc-if value="{{isAvatarScenes}}" hint-placeholder-val="{{true}}">
+              <div class="dy-quote" style="margin-bottom: 14px;">
+                <div class="dy-quote-label">两种运行方式，随时免重创热切换</div>
+                <div class="dy-quote-text"><b>官方托管</b>零代码开箱即用；<b>自建代码</b>支持自定义开场白、推荐词与商品/服务卡片，不同场景可混用。</div>
+              </div>
+              <sc-for list="{{scenes}}" as="sc" hint-placeholder-count="3">
+                <div class="dy-scene-row">
+                  <div class="dy-scene-info">
+                    <div class="dy-scene-name">
+                      <span>{{sc.name}}</span>
+                      <span class="{{sc.pillCls}}">{{sc.statusText}}</span>
+                    </div>
+                    <div class="dy-scene-desc">{{sc.desc}}</div>
+                  </div>
+                  <div class="dy-scene-ctrl">
+                    <div class="dy-mode-seg">
+                      <button class="{{sc.officialCls}}" onClick="{{sc.setOfficial}}">官方托管</button>
+                      <button class="{{sc.customCls}}" onClick="{{sc.setCustom}}">自建代码</button>
+                    </div>
+                    <button class="dy-btn dy-btn-outline" onClick="{{sc.toggle}}">{{sc.toggleLabel}}</button>
+                  </div>
+                </div>
+              </sc-for>
+            </sc-if>
+
+            <sc-if value="{{isAvatarPersona}}" hint-placeholder-val="{{false}}">
+              <h3 class="dy-sec-title" style="margin-top: 0;">在线分身人设（作用于官方托管场景）</h3>
+              <textarea class="dy-textarea" value="{{personaText}}" onChange="{{onPersonaText}}"></textarea>
+            </sc-if>
+
+            <sc-if value="{{isAvatarVoice}}" hint-placeholder-val="{{false}}">
+              <h3 class="dy-sec-title" style="margin-top: 0;">音色克隆与试听</h3>
+              <div class="dy-quote">
+                <div class="dy-quote-label">1. 官方朗读文案（avatar voice config）</div>
+                <div class="dy-quote-text">“大家好，欢迎来到飞行电台。今天我们聊一聊怎么把命令行工具做成趁手的可视化工作台。”</div>
+              </div>
+              <div class="dy-scene-row" style="margin-top: 12px;">
+                <div class="dy-scene-info">
+                  <div class="dy-scene-name">当前专属音色 · 已就绪</div>
+                  <div class="dy-scene-desc">支持上传 ≤ 8 MiB 的 m4a/mp3/wav 录音替换克隆。</div>
+                </div>
+                <button class="dy-btn dy-btn-outline" onClick="{{toastUploadVoice}}">上传新录音</button>
+              </div>
+            </sc-if>
+
+            <sc-if value="{{isAvatarCode}}" hint-placeholder-val="{{false}}">
+              <h3 class="dy-sec-title" style="margin-top: 0;">自建场景 Agent（high-code-avatar）</h3>
+              <div class="dy-scene-row">
+                <div class="dy-scene-info">
+                  <div class="dy-scene-name">Node.js 官方代码工程模板</div>
+                  <div class="dy-scene-desc">内置本地规则、方舟客户端与服务卡/商品卡示例。</div>
+                </div>
+                <button class="dy-btn dy-btn-outline" onClick="{{toastDownloadTpl}}">下载模板</button>
+              </div>
+              <div class="dy-scene-row">
+                <div class="dy-scene-info">
+                  <div class="dy-scene-name">最近部署：v1.2 · DEPLOYED</div>
+                  <div class="dy-scene-desc">ZIP ≤ 20 MiB，严禁打入 node_modules 或密钥。</div>
+                </div>
+                <button class="dy-btn dy-btn-outline" onClick="{{toastUploadZip}}">上传 ZIP</button>
+              </div>
+            </sc-if>
+          </div>
+        </div>
+      </sc-if>
+
+      <!-- 视图 E: 搜爆款详情 -->
+      <sc-if value="{{showSearchDetail}}" hint-placeholder-val="{{false}}">
+        <div class="dy-detail-head">
+          <div class="dy-detail-head-inner">
+            <div class="dy-detail-top">
+              <h2 class="dy-detail-title">{{activeSearch.title}}</h2>
+              <div class="dy-actions">
+                <button class="dy-btn" onClick="{{openInDouyin}}">在抖音打开 ↗</button>
+                <button class="dy-btn dy-btn-primary" onClick="{{sendSearchToChat}}">发给 AI 分析</button>
+              </div>
+            </div>
+            <div class="dy-detail-meta">
+              <span>作者：{{activeSearch.author}}</span>
+              <span class="dy-sep"></span>
+              <span>{{activeSearch.meta}}</span>
+              <span class="dy-pill dy-pill-ok">V3 搜索</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="dy-detail-scroll">
+          <div class="dy-detail-body">
+            <div class="dy-hero-row">
+              <div class="dy-cover-lg" style="{{activeSearch.coverBg}}">
+                <span class="dy-cover-badge">{{activeSearch.tag}}</span>
+                <div class="dy-cover-foot">
+                  <span>爆款封面</span>
+                  <span>{{activeSearch.duration}}</span>
+                </div>
+              </div>
+              <div class="dy-stat-grid-2x2">
+                <div class="dy-stat">
+                  <div class="dy-stat-k">点赞</div>
+                  <div class="dy-stat-v">{{activeSearch.likes}}</div>
+                </div>
+                <div class="dy-stat">
+                  <div class="dy-stat-k">收藏</div>
+                  <div class="dy-stat-v">{{activeSearch.favs}}</div>
+                </div>
+                <div class="dy-stat">
+                  <div class="dy-stat-k">评论</div>
+                  <div class="dy-stat-v">{{activeSearch.comments}}</div>
+                </div>
+                <div class="dy-stat">
+                  <div class="dy-stat-k">发布时间</div>
+                  <div class="dy-stat-v" style="font-size: 14px;">{{activeSearch.pub}}</div>
+                </div>
+              </div>
+            </div>
+
+            <h3 class="dy-sec-title">完整文字稿</h3>
+            <div class="dy-quote">
+              <div class="dy-quote-label">由抖音服务端提取的视频语音/字幕文本</div>
+              <div class="dy-quote-text">{{activeSearch.text}}</div>
+            </div>
+          </div>
+        </div>
+      </sc-if>
+    </section>
+  </div>
+
+  <sc-if value="{{hasToast}}" hint-placeholder-val="{{false}}">
+    <div class="dy-toast">{{toastMsg}}</div>
+  </sc-if>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"theme":{"editor":"enum","options":["light","dark"],"default":"light","label":"外观主题"},"$preview":{"width":960,"height":760}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = {
+      tab: 'videos',
+      mode: 'detail',
+      videoId: 'v1',
+      footprintKey: 'favorites',
+      footprintItemId: '',
+      avatarKey: 'scenes',
+      searchId: 's1',
+      searchQuery: 'AI 工具效率',
+      searchType: 'video',
+      replyTargetId: '',
+      replyTargetUser: '',
+      replyDraft: '',
+      showTopComposer: false,
+      topCommentDraft: '',
+      publishText: '把命令行工具做成 DeepSeek Harness 可视化插件，普通用户终于知道能干啥了！ #AI工具 #效率工作台',
+      personaText: '我是「飞行电台」的 AI 分身，专注分享 AI 工具流、个人效率与开源硬件实践。语气友好直接，遇到不确定的问题会如实说明。',
+      toastMsg: '',
+      scenes: [
+        { id: 'comment', name: '作品评论区', desc: '收到新评论时端内自动回复', on: true, mode: 'official' },
+        { id: 'format', name: 'AI 聊天', desc: '粉丝进入分身聊天窗口触发（支持卡片/推荐词）', on: true, mode: 'custom' },
+        { id: 'im_doppe_single_chat', name: '私聊单聊', desc: '抖音私信收到消息时自动接待', on: false, mode: 'official' }
+      ]
+    };
+  }
+
+  flash(msg) {
+    this.setState({ toastMsg: msg });
+    clearTimeout(this._t);
+    this._t = setTimeout(() => this.setState({ toastMsg: '' }), 2800);
+  }
+
+  renderVals() {
+    const theme = this.props.theme ?? 'light';
+    const rootClass = theme === 'dark' ? 'dy-root is-dark' : 'dy-root';
+    const {
+      tab, mode, videoId, footprintKey, footprintItemId, avatarKey, searchId, searchType,
+      replyTargetId, replyTargetUser, showTopComposer, scenes, toastMsg
+    } = this.state;
+
+    const videos = [
+      {
+        id: 'v1',
+        tag: 'DSH',
+        coverBg: 'background: linear-gradient(155deg, #1d2b4f 0%, #3b5998 52%, #111827 100%);',
+        title: '用 DSH 插件把飞书妙记做成自动工作台',
+        time: '今天 14:20',
+        duration: '04:18',
+        plays: '3.4w',
+        likes: '1,240',
+        commentsCount: '18',
+        favs: '612',
+        comments: [
+          { id: 'c1', user: '木木不熬夜', time: '12 分钟前', likes: 24, text: '这套双卡 UI 太清爽了，开源了吗？求个仓库地址！', subUser: '飞行电台（作者）', subText: '正在整理 README，周末放出来～' },
+          { id: 'c2', user: '阿哲写代码', time: '48 分钟前', likes: 9, text: '请问窄屏侧边栏模式下会自动变单栏吗？' },
+          { id: 'c3', user: '小陈学AI', time: '2 小时前', likes: 6, text: '双列竖屏封面图看着舒服多了，期待抖音工作台！' }
+        ]
+      },
+      {
+        id: 'v2',
+        tag: 'MLX',
+        coverBg: 'background: linear-gradient(155deg, #0f3d3e 0%, #1f7a6e 55%, #0c1f24 100%);',
+        title: '本地 MLX 跑 Fun-ASR，10 分钟音频 12 秒出字幕',
+        time: '昨天 19:05',
+        duration: '06:02',
+        plays: '8.9w',
+        likes: '4,120',
+        commentsCount: '64',
+        favs: '2,890',
+        comments: [
+          { id: 'c4', user: '剪辑师小周', time: '3 小时前', likes: 51, text: '实测 M3 Pro 速度飞快，热词纠错太实用了！' }
+        ]
+      },
+      {
+        id: 'v3',
+        tag: '设计',
+        coverBg: 'background: linear-gradient(155deg, #4a2511 0%, #9a4a1c 55%, #1e130c 100%);',
+        title: '为什么我的 Agent 技能总要写一份「明确不做」',
+        time: '12 月 1 日',
+        duration: '03:45',
+        plays: '2.1w',
+        likes: '876',
+        commentsCount: '11',
+        favs: '430',
+        comments: [
+          { id: 'c5', user: '产品老王', time: '2 天前', likes: 15, text: '深有同感，做减法比做加法难十倍。' }
+        ]
+      },
+      {
+        id: 'v4',
+        tag: '硬件',
+        coverBg: 'background: linear-gradient(155deg, #2d1e4f 0%, #5b3a9e 55%, #141026 100%);',
+        title: 'ESP32 AI 硬件固件从零编译到真机验收',
+        time: '11 月 27 日',
+        duration: '08:11',
+        plays: '1.6w',
+        likes: '630',
+        commentsCount: '9',
+        favs: '318',
+        comments: [
+          { id: 'c6', user: '硬件极客K', time: '5 天前', likes: 7, text: '串口日志排障那段救了我一命！' }
+        ]
+      }
+    ];
+
+    const footprints = [
+      {
+        key: 'favorites',
+        title: '我的收藏',
+        sub: '24 条收藏作品',
+        cmd: 'user favorites',
+        kind: 'media',
+        items: [
+          { badge: '02:45', author: '极简桌面志', coverBg: 'background: linear-gradient(155deg, #23334d, #4f6d9a);', title: '极简桌面工作站搭建清单（2026版）', meta: '♥ 4.6w' },
+          { badge: '01:58', author: '口播实验室', coverBg: 'background: linear-gradient(155deg, #1b4332, #40916c);', title: '如何用 30 秒讲清一个复杂技术概念', meta: '♥ 9.2w' },
+          { badge: '05:12', author: '独立开发日记', coverBg: 'background: linear-gradient(155deg, #5c2b29, #a44a3f);', title: '独立开发者如何做第一批冷启动内容', meta: '♥ 2.8w' },
+          { badge: '03:20', author: '光影剪辑社', coverBg: 'background: linear-gradient(155deg, #3c1e5c, #6e44a3);', title: '一镜到底拍出产品开箱高级感', meta: '♥ 1.8w' },
+          { badge: '04:09', author: '效率工具箱', coverBg: 'background: linear-gradient(155deg, #0f4c5c, #2a9d8f);', title: '如何把 CLI 工具封装成桌面卡片', meta: '♥ 5.1w' },
+          { badge: '02:14', author: '设计师老林', coverBg: 'background: linear-gradient(155deg, #7f4f24, #b08968);', title: '点阵画布配圆角卡片的配色秘诀', meta: '♥ 3.3w' }
+        ]
+      },
+      {
+        key: 'likes',
+        title: '我点赞过',
+        sub: '86 条喜欢作品',
+        cmd: 'user likes',
+        kind: 'media',
+        items: [
+          { badge: '04:05', author: '终端玩家', coverBg: 'background: linear-gradient(155deg, #1e293b, #475569);', title: 'Mac 终端效率工具年度盘点', meta: '♥ 6.5w' },
+          { badge: '02:19', author: '摄影师阿明', coverBg: 'background: linear-gradient(155deg, #7c2d12, #c2410c);', title: '桌面布光三灯位 1 分钟入门', meta: '♥ 3.1w' },
+          { badge: '03:42', author: 'AI 实操派', coverBg: 'background: linear-gradient(155deg, #1e3a8a, #2563eb);', title: '本地大模型语音转写实测对比', meta: '♥ 4.2w' }
+        ]
+      },
+      {
+        key: 'history',
+        title: '观看与直播历史',
+        sub: '视频 / 直播 / 评论记录',
+        cmd: 'history video / live / comment',
+        kind: 'media',
+        items: [
+          { badge: '视频', author: '开源工坊', coverBg: 'background: linear-gradient(155deg, #172554, #2563eb);', title: 'DeepSeek 插件开发实战直播回放', meta: '11:30 看过' },
+          { badge: '直播', author: '极客夜谈', coverBg: 'background: linear-gradient(155deg, #701a75, #c026d3);', title: '开源工具作者连麦夜谈', meta: '昨晚看过' },
+          { badge: '视频', author: '硬件实验室', coverBg: 'background: linear-gradient(155deg, #14532d, #15803d);', title: '开源掌机外壳 3D 打印避坑指南', meta: '昨天看过' }
+        ]
+      },
+      {
+        key: 'search_words',
+        title: '搜索词与互关圈',
+        sub: '历史搜索 · 关注 · 互关',
+        cmd: 'history search / user mutuals',
+        kind: 'words',
+        items: []
+      }
+    ];
+
+    const avatarMenus = [
+      { key: 'scenes', title: '场景开关与运行方式', sub: '评论(托管) · AI聊天(自建) · 私聊(关)', cta: '去抖音端内体验', icoCls: 'dy-row-ico' },
+      { key: 'persona', title: '在线分身人设', sub: '仅作用于官方托管场景', cta: '保存并提交审核', icoCls: 'dy-row-ico' },
+      { key: 'voice', title: '专属音色克隆与试听', sub: '已就绪 · 支持录音替换', cta: '合成试听音频', icoCls: 'dy-row-ico' },
+      { key: 'code', title: '自建代码定制与部署', sub: 'v1.2 已部署 · Node.js 模板', cta: '发起云端发布', icoCls: 'dy-row-ico dy-row-ico-warn' }
+    ];
+
+    const searchItems = [
+      {
+        id: 's1',
+        tag: '爆款',
+        coverBg: 'background: linear-gradient(155deg, #7f1d1d 0%, #dc2626 55%, #1c1917 100%);',
+        duration: '02:36',
+        title: '普通人如何用 AI 工作台把每天效率翻 3 倍',
+        author: '科技小圆',
+        likes: '12.4w',
+        favs: '4.2w',
+        comments: '2,310',
+        pub: '3 天前',
+        meta: '12.4w 赞 · 4.2w 收藏 · 02:36',
+        text: '别再去背几十个命令行参数了！真正高效的做法是把高频动作固定成一张工作台卡片：左边选场景，右边直接出结果，一键丢进对话让 AI 继续加工……'
+      },
+      {
+        id: 's2',
+        tag: '实测',
+        coverBg: 'background: linear-gradient(155deg, #064e3b 0%, #059669 55%, #0f172a 100%);',
+        duration: '05:14',
+        title: '抖音 AI 分身实测：评论区自动回复会翻车吗？',
+        author: '效率研究所',
+        likes: '5.8w',
+        favs: '1.9w',
+        comments: '842',
+        pub: '5 天前',
+        meta: '5.8w 赞 · 1.9w 收藏 · 05:14',
+        text: '我们实测了抖音开放平台的 AI 分身，发现官方托管适合快速上手，而自建代码模式可以自定义推荐词和服务卡片，转化率明显更高……'
+      },
+      {
+        id: 's3',
+        tag: '干货',
+        coverBg: 'background: linear-gradient(155deg, #1e3a8a 0%, #3b82f6 55%, #0f172a 100%);',
+        duration: '03:08',
+        title: '2026 创作者必备：3 分钟拆解 10 条爆款口播结构',
+        author: '内容增长笔记',
+        likes: '3.1w',
+        favs: '1.1w',
+        comments: '416',
+        pub: '6 天前',
+        meta: '3.1w 赞 · 1.1w 收藏 · 03:08',
+        text: '拆爆款不要靠肉眼抄写，直接拉取视频的高质量口播文本，把前 5 秒钩子、中段反转和结尾引导分别标注出来……'
+      },
+      {
+        id: 's4',
+        tag: '案例',
+        coverBg: 'background: linear-gradient(155deg, #581c87 0%, #9333ea 55%, #1e1b4b 100%);',
+        duration: '04:02',
+        title: '只用 1 个插件打通剪辑、字幕和抖音投稿全流程',
+        author: '全栈剪辑师',
+        likes: '4.7w',
+        favs: '2.3w',
+        comments: '619',
+        pub: '4 天前',
+        meta: '4.7w 赞 · 2.3w 收藏 · 04:02',
+        text: '很多创作者卡在最后一步：剪完还要来回传文件、写标题、换封面。把命令行接入可视化工作台后，选好视频和封面确认一次就能发出……'
+      }
+    ];
+
+    const activeVideo = videos.find(v => v.id === videoId) || videos[0];
+    const activeFootprint = footprints.find(f => f.key === footprintKey) || footprints[0];
+    const activeAvatar = avatarMenus.find(a => a.key === avatarKey) || avatarMenus[0];
+    const activeSearch = searchItems.find(s => s.id === searchId) || searchItems[0];
+
+    return {
+      rootClass,
+      searchQuery: this.state.searchQuery,
+      searchResultLabel: `搜索结果 · “${this.state.searchQuery || 'AI 工具效率'}”`,
+      replyDraft: this.state.replyDraft,
+      showTopComposer,
+      topCommentDraft: this.state.topCommentDraft,
+      publishText: this.state.publishText,
+      personaText: this.state.personaText,
+      hasToast: Boolean(toastMsg),
+      toastMsg,
+
+      tabVideosClass: tab === 'videos' ? 'dy-tab dy-tab-active' : 'dy-tab',
+      tabFootprintClass: tab === 'footprint' ? 'dy-tab dy-tab-active' : 'dy-tab',
+      tabAvatarClass: tab === 'avatar' ? 'dy-tab dy-tab-active' : 'dy-tab',
+      tabSearchClass: tab === 'search' ? 'dy-tab dy-tab-active' : 'dy-tab',
+
+      isTabVideos: tab === 'videos',
+      isTabFootprint: tab === 'footprint',
+      isTabAvatar: tab === 'avatar',
+      isTabSearch: tab === 'search',
+
+      showVideoDetail: tab === 'videos' && mode === 'detail',
+      showPublishView: mode === 'publish',
+      isNotPublish: mode !== 'publish',
+      rightCardCls: mode === 'publish' ? 'dy-card dy-publish-card' : 'dy-card dy-right',
+      showFootprintDetail: tab === 'footprint' && mode !== 'publish',
+      showAvatarDetail: tab === 'avatar' && mode !== 'publish',
+      showSearchDetail: tab === 'search' && mode !== 'publish',
+
+      chipVideoCls: searchType === 'video' ? 'dy-mini-chip dy-mini-chip-on' : 'dy-mini-chip',
+      chipAllCls: searchType === 'all' ? 'dy-mini-chip dy-mini-chip-on' : 'dy-mini-chip',
+      chipImgCls: searchType === 'img' ? 'dy-mini-chip dy-mini-chip-on' : 'dy-mini-chip',
+      chipUserCls: searchType === 'user' ? 'dy-mini-chip dy-mini-chip-on' : 'dy-mini-chip',
+      chipVisionCls: searchType === 'vision' ? 'dy-mini-chip dy-mini-chip-on' : 'dy-mini-chip',
+
+      videoRows: videos.map(v => {
+        const isSelected = tab === 'videos' && mode === 'detail' && videoId === v.id;
+        return {
+          ...v,
+          isSelected,
+          cls: isSelected ? 'dy-poster dy-poster-active' : 'dy-poster',
+          pick: () => this.setState({ tab: 'videos', mode: 'detail', videoId: v.id, replyTargetId: '', replyTargetUser: '', showTopComposer: false })
+        };
+      }),
+      footprintRows: footprints.map(f => ({
+        ...f,
+        cls: (tab === 'footprint' && footprintKey === f.key) ? 'dy-row dy-row-active' : 'dy-row',
+        pick: () => this.setState({ tab: 'footprint', mode: 'detail', footprintKey: f.key, footprintItemId: '' })
+      })),
+      avatarRows: avatarMenus.map(a => ({
+        ...a,
+        cls: (tab === 'avatar' && avatarKey === a.key) ? 'dy-row dy-row-active' : 'dy-row',
+        pick: () => this.setState({ tab: 'avatar', mode: 'detail', avatarKey: a.key })
+      })),
+      searchRows: searchItems.map(s => {
+        const isSelected = tab === 'search' && mode !== 'publish' && searchId === s.id;
+        return {
+          ...s,
+          isSelected,
+          cls: isSelected ? 'dy-poster dy-poster-active' : 'dy-poster',
+          pick: () => this.setState({ tab: 'search', mode: 'detail', searchId: s.id })
+        };
+      }),
+
+      activeVideo,
+      activeVideoComments: activeVideo.comments.map(c => {
+        const isReplying = replyTargetId === c.id;
+        return {
+          ...c,
+          hasSub: Boolean(c.subText),
+          subUser: c.subUser || '',
+          subText: c.subText || '',
+          isReplying,
+          cardCls: isReplying ? 'dy-comment-card dy-comment-card-active' : 'dy-comment-card',
+          btnText: isReplying ? '收起' : '回复 TA',
+          pickReply: () => {
+            if (isReplying) {
+              this.setState({ replyTargetId: '', replyTargetUser: '', replyDraft: '' });
+            } else {
+              this.setState({ replyTargetId: c.id, replyTargetUser: c.user, replyDraft: '', showTopComposer: false });
+            }
+          }
+        };
+      }),
+
+      activeFootprint,
+      activeFootprintItems: activeFootprint.items.map((it, idx) => {
+        const fid = `${activeFootprint.key}-${idx}`;
+        return {
+          ...it,
+          fid,
+          likes: it.meta.startsWith('♥') ? it.meta.replace('♥ ', '') : '1.4w',
+          favs: '3,820',
+          comments: '412',
+          transcript: `这里是《${it.title}》的完整语音/字幕文字稿（来自 video text 接口）。你可以直接浏览全文，或点右上角「发给 AI 分析」让 DeepSeek 帮你提炼要点或整理成笔记……`,
+          openDetail: () => this.setState({ footprintItemId: fid })
+        };
+      }),
+      isFootprintList: !footprintItemId,
+      isFootprintItemDetail: Boolean(footprintItemId),
+      selectedFpItem: (() => {
+        const found = activeFootprint.items.map((it, idx) => ({
+          ...it,
+          fid: `${activeFootprint.key}-${idx}`,
+          likes: it.meta.startsWith('♥') ? it.meta.replace('♥ ', '') : '1.4w',
+          favs: '3,820',
+          comments: '412',
+          transcript: `这里是《${it.title}》的完整语音/字幕文字稿（来自 video text 接口）。你可以直接浏览全文，或点右上角「发给 AI 分析」让 DeepSeek 帮你提炼要点或整理成笔记……`
+        })).find(x => x.fid === footprintItemId);
+        return found || { title: '', author: '', badge: '', meta: '', coverBg: '', likes: '', favs: '', comments: '', transcript: '' };
+      })(),
+      isFootprintMedia: activeFootprint.kind === 'media',
+      isFootprintWords: activeFootprint.kind === 'words',
+
+      activeAvatarTitle: activeAvatar.title,
+      activeAvatarCta: activeAvatar.cta,
+      isAvatarScenes: avatarKey === 'scenes',
+      isAvatarPersona: avatarKey === 'persona',
+      isAvatarVoice: avatarKey === 'voice',
+      isAvatarCode: avatarKey === 'code',
+      activeSearch,
+
+      scenes: scenes.map(sc => ({
+        ...sc,
+        statusText: sc.on ? '已开通' : '已关闭',
+        pillCls: sc.on ? 'dy-pill dy-pill-ok' : 'dy-pill dy-pill-muted',
+        officialCls: sc.mode === 'official' ? 'dy-mode-opt dy-mode-opt-on' : 'dy-mode-opt',
+        customCls: sc.mode === 'custom' ? 'dy-mode-opt dy-mode-opt-on' : 'dy-mode-opt',
+        toggleLabel: sc.on ? '关闭' : '开通',
+        setOfficial: () => {
+          const next = scenes.map(x => x.id === sc.id ? { ...x, mode: 'official' } : x);
+          this.setState({ scenes: next });
+          this.flash(`已将「${sc.name}」切至官方托管`);
+        },
+        setCustom: () => {
+          const next = scenes.map(x => x.id === sc.id ? { ...x, mode: 'custom' } : x);
+          this.setState({ scenes: next });
+          this.flash(`已将「${sc.name}」切至自建代码 v1.2`);
+        },
+        toggle: () => {
+          const next = scenes.map(x => x.id === sc.id ? { ...x, on: !x.on } : x);
+          this.setState({ scenes: next });
+          this.flash(sc.on ? `${sc.name}已关闭` : `${sc.name}已开通`);
+        }
+      })),
+
+      pickTabVideos: () => this.setState({ tab: 'videos', mode: 'detail' }),
+      pickTabFootprint: () => this.setState({ tab: 'footprint', mode: 'detail', footprintItemId: '' }),
+      pickTabAvatar: () => this.setState({ tab: 'avatar', mode: 'detail' }),
+      pickTabSearch: () => this.setState({ tab: 'search', mode: 'detail' }),
+      openPublish: () => this.setState({ mode: 'publish' }),
+      closePublish: () => this.setState({ mode: 'detail' }),
+      openAccount: () => this.flash('当前账号：飞行电台 · 23/23 权限有效 · 票据自动续期'),
+      onSearchInput: (e) => this.setState({ searchQuery: e.target.value }),
+      runSearch: () => this.flash(`正在用 V3 搜索“${this.state.searchQuery}”…`),
+      pickFilterVideo: () => { this.setState({ searchType: 'video' }); this.flash('已切换：V3 视频搜索'); },
+      pickFilterAll: () => { this.setState({ searchType: 'all' }); this.flash('已切换：V3 综合搜索'); },
+      pickFilterImg: () => { this.setState({ searchType: 'img' }); this.flash('已切换：V3 图文搜索'); },
+      pickFilterUser: () => { this.setState({ searchType: 'user' }); this.flash('已切换：V3 用户搜索'); },
+      pickFilterVision: () => { this.setState({ searchType: 'vision' }); this.flash('请选择本地图片（≤ 5 MiB）进行以图搜图'); },
+      onReplyDraft: (e) => this.setState({ replyDraft: e.target.value }),
+      onTopCommentDraft: (e) => this.setState({ topCommentDraft: e.target.value }),
+      onPublishText: (e) => this.setState({ publishText: e.target.value }),
+      onPersonaText: (e) => this.setState({ personaText: e.target.value }),
+      refreshVideo: () => this.flash('已刷新作品封面、数据与最新评论'),
+      toggleTopComment: () => this.setState({ showTopComposer: !showTopComposer, replyTargetId: '', replyTargetUser: '' }),
+      closeTopComment: () => this.setState({ showTopComposer: false, topCommentDraft: '' }),
+      submitTopComment: () => {
+        this.setState({ showTopComposer: false, topCommentDraft: '' });
+        this.flash('已提交一级评论（comment create），审核通过后展示');
+      },
+      aiDraftReply: () => {
+        const text = `谢谢 @${replyTargetUser} 关注！窄屏下会自动切换为单栏模式，整理好文档就第一时间发出来～`;
+        this.setState({ replyDraft: text });
+        this.flash(`已根据 @${replyTargetUser} 的评论拟好回复，确认后发送`);
+      },
+      submitReply: () => {
+        const who = replyTargetUser;
+        this.setState({ replyTargetId: '', replyTargetUser: '', replyDraft: '' });
+        this.flash(`已提交对 @${who} 的回复（comment reply）`);
+      },
+      runDryRun: () => this.flash('本地预览通过：文件存在、文案非空、未执行远端上传'),
+      confirmPublish: () => this.flash('投稿方案已提交（upload → publish）'),
+      toastPickFile: () => this.flash('调用本地文件选择器选择视频'),
+      toastPickCover: () => this.flash('支持选自定义封面图或指定视频秒数帧'),
+      refreshFootprint: () => this.flash('已刷新足迹竖屏封面墙'),
+      backToFootprintList: () => this.setState({ footprintItemId: '' }),
+      sendOwnVideoToChat: () => this.flash('已将本条作品数据与评论区上下文发给 AI 分析'),
+      sendFootprintItemToChat: () => this.flash('已将这条足迹视频与完整文字稿发给 AI 分析'),
+      openInDouyin: () => this.flash('已在浏览器打开对应抖音作品链接'),
+      jumpSearchWord1: () => { this.setState({ tab: 'search', mode: 'detail', searchQuery: 'DSH 插件开发' }); this.flash('已带入关键词跳转到「搜爆款」'); },
+      jumpSearchWord2: () => { this.setState({ tab: 'search', mode: 'detail', searchQuery: 'AI 分身实测' }); this.flash('已带入关键词跳转到「搜爆款」'); },
+      jumpSearchWord3: () => { this.setState({ tab: 'search', mode: 'detail', searchQuery: 'MLX 本地字幕' }); this.flash('已带入关键词跳转到「搜爆款」'); },
+      refreshAvatar: () => this.flash('已刷新分身场景与部署状态'),
+      avatarPrimaryAction: () => this.flash('操作已提交，请按提示在抖音端内核对'),
+      toastUploadVoice: () => this.flash('请选择 ≤ 8 MiB 的 m4a/mp3/wav 朗读录音'),
+      toastDownloadTpl: () => this.flash('已获取最新 Node.js 官方代码包链接'),
+      toastUploadZip: () => this.flash('上传前自动校验 ZIP ≤ 20 MiB 且不含 node_modules / 密钥'),
+      sendSearchToChat: () => this.flash('已将该视频信息与完整文字稿发给 AI 分析')
+    };
+  }
+}
+</script>
+</body>
+</html>

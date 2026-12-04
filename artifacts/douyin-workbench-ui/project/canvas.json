@@ -1,0 +1,54 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-04T12:45:00Z" },
+  "title": "抖音工作台 · DSH 插件界面方案",
+  "launch": { "view": "canvas", "page": "workbench" },
+  "pages": [
+    { "id": "workbench", "name": "工作台与全景" }
+  ],
+  "boards": {
+    "Interactive-Workbench.dc.html": {
+      "x": 0,
+      "y": 260,
+      "w": 960,
+      "h": 760,
+      "title": "主工作台（可交互：切换四大场景 / 点选条目 / 投稿 / 分身）",
+      "page": "workbench",
+      "is_interactive": true,
+      "expand": "fill"
+    },
+    "Auth-And-Empty.dc.html": {
+      "x": 1060,
+      "y": 260,
+      "w": 820,
+      "h": 760,
+      "title": "首次扫码登录 · 双卡空态 · 失败保底态（可切换）",
+      "page": "workbench",
+      "is_interactive": true
+    },
+    "Capability-Map.dc.html": {
+      "x": 0,
+      "y": 1120,
+      "w": 1880,
+      "h": 640,
+      "title": "能力全景映射：douyin-open-cli 38 条命令 → 4 大可视化场景",
+      "page": "workbench"
+    }
+  },
+  "order": [
+    "Interactive-Workbench.dc.html",
+    "Auth-And-Empty.dc.html",
+    "Capability-Map.dc.html"
+  ],
+  "notes": {
+    "t1": {
+      "kind": "title1",
+      "x": 0,
+      "y": 0,
+      "text": "抖音工作台 · DeepSeek Harness 插件界面原型",
+      "maxW": 1880,
+      "page": "workbench"
+    }
+  },
+  "designSystems": []
+}

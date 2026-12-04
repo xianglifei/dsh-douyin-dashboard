@@ -1,0 +1,8 @@
+.DS_Store
+node_modules/
+
+# Open Artifact local runtime / server state
+artifacts/**/_agent/
+artifacts/**/history/
+artifacts/**/.artifact*
+artifacts/**/.sharing.json

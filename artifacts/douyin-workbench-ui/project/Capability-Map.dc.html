@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>能力全景映射 · douyin-open-cli → 抖音工作台</title>
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+    .cm-root {
+      width: 100%;
+      height: 100vh;
+      padding: 28px 32px;
+      background-color: #ffffff;
+      background-image: radial-gradient(circle, rgba(15, 17, 21, .14) 1px, transparent 1.15px);
+      background-size: 22px 22px;
+      background-position: 11px 11px;
+      color: #0f1115;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .cm-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+    }
+    .cm-title { margin: 0; font-size: 22px; font-weight: 600; letter-spacing: -.015em; }
+    .cm-sub { font-size: 13px; color: #61666b; }
+    .cm-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 20px;
+      min-height: 0;
+    }
+    .cm-card {
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, .10);
+      border-radius: 14px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      box-shadow:
+        0 1px 2px rgba(15, 23, 42, .05),
+        0 12px 26px -14px rgba(15, 23, 42, .16),
+        inset 0 1px 0 rgba(255, 255, 255, .38);
+    }
+    .cm-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .cm-card-h { margin: 0; font-size: 16px; font-weight: 600; }
+    .cm-badge {
+      height: 22px; padding: 0 9px; border-radius: 999px;
+      display: inline-flex; align-items: center;
+      font-size: 11px; font-weight: 500;
+      background: rgba(15, 17, 21, .06); color: #0f1115;
+    }
+    .cm-badge-warn { background: rgba(245, 158, 11, .15); color: #7a4b06; }
+    .cm-badge-ok { background: rgba(34, 197, 94, .14); color: #13552f; }
+    .cm-goal { font-size: 12.5px; color: #61666b; line-height: 19px; }
+    .cm-list { display: flex; flex-direction: column; gap: 8px; flex: 1; }
+    .cm-item {
+      padding: 9px 11px;
+      border-radius: 9px;
+      background: rgba(15, 17, 21, .03);
+      border: 1px solid rgba(0, 0, 0, .05);
+    }
+    .cm-item-name { font-size: 13px; font-weight: 600; display: flex; justify-content: space-between; }
+    .cm-item-cmd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px; color: #61666b; margin-top: 2px;
+    }
+    .cm-foot {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+    .cm-strip {
+      background: #ffffff;
+      border: 1px solid rgba(0, 0, 0, .10);
+      border-radius: 12px;
+      padding: 13px 16px;
+      font-size: 12.5px;
+      line-height: 19px;
+      color: #61666b;
+    }
+    .cm-strip b { color: #0f1115; }
+  </style>
+</helmet>
+
+<div class="cm-root">
+  <div class="cm-head">
+    <h1 class="cm-title">把 9 组 CLI 命令重构为 4 大用户场景（普通人一眼看懂能干啥）</h1>
+    <div class="cm-sub">douyin-open-cli v1.0.4 · 全部 38 条子命令全覆盖 · 所有写操作保留二次确认闸门</div>
+  </div>
+
+  <div class="cm-grid">
+    <section class="cm-card">
+      <div class="cm-card-top">
+        <h2 class="cm-card-h">01 作品</h2>
+        <span class="cm-badge cm-badge-warn">含写操作闸门</span>
+      </div>
+      <div class="cm-goal">创作者日常主场：看互动数据、刷评论区与二级回复、快捷回复、确认后投稿。</div>
+      <div class="cm-list">
+        <div class="cm-item">
+          <div class="cm-item-name"><span>作品列表与数据看板</span><span>只读</span></div>
+          <div class="cm-item-cmd">video list · video get</div>
+        </div>
+        <div class="cm-item">
+          <div class="cm-item-name"><span>评论区与二级回复查看</span><span>高频互动</span></div>
+          <div class="cm-item-cmd">comment list · comment reply-list</div>
+        </div>
+        <div class="cm-item">
+          <div class="cm-item-name"><span>发评论 + AI 拟回复</span><span>需确认</span></div>
+          <div class="cm-item-cmd">comment create · comment reply</div>
+        </div>
+        <div class="cm-item">
+          <div class="cm-item-name"><span>视频 + 自定义封面投稿</span><span>需确认</span></div>
+          <div class="cm-item-cmd">video upload · upload-image · publish</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cm-card">
+      <div class="cm-card-top">
+        <h2 class="cm-card-h">02 足迹</h2>
+        <span class="cm-badge">个人灵感库</span>
+      </div>
+      <div class="cm-goal">把平时随手收藏、点赞、刷过的视频和搜索词，整理成个人资料库与选题语料。</div>
+      <div class="cm-list">
+        <div class="cm-item">
+          <div class="cm-item-name"><span>收藏夹与点赞列表</span><span>选题语料</span></div>
+          <div class="cm-item-cmd">user favorites · user likes</div>
+        </div>
+        <div class="cm-item">
+          <div class="cm-item-name"><span>观看 / 直播 / 评论 / 搜索历史</span><span>隐私保护</span></div>
+          <div class="cm-item-cmd">history video / live / comment / search</div>
+        </div>
+        <div class="cm-item">
+          <div class="cm-item-name"><span>个人资料、粉丝数与互关圈</span><span>顶栏联动</span></div>
+          <div class="cm-item-cmd">user profile · follower-count · following · mutuals</div>
+        </div>
+        <div class="cm-item">
+          <div class="cm-item-name"><span>扫码授权与版本检查</span><span>顶栏入口</span></div>
+          <div class="cm-item-cmd">auth login / status / logout · self update</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cm-card">
+      <div class="cm-card-top">
+        <h2 class="cm-card-h">03 AI 分身</h2>
+        <span class="cm-badge cm-badge-warn">托管 / 自建热切换</span>
+      </div>
+      <div class="cm-goal">把最复杂的分身与高代码部署做成 4 个清晰面板，零门槛上手、可平滑升级。</div>
+      <div class="cm-list">
+        <div class="cm-item">
+          <div class="cm-item-name"><span>创建基础分身 + 协议确认</span><span>判重防重复</span></div>
+          <div class="cm-item-cmd">avatar create · agreement confirm</div>
+        </div>
+        <div class="cm-item">
+          <div class="cm-item-name"><span>三大场景开关与运行方式</span><span>热切换</span></div>
+          <div class="cm-item-cmd">avatar biz list / activate / close / runtime update</div>
+        </div>
+        <div class="cm-item">
+          <div class="cm-item-name"><span>在线人设 &amp; 专属音色克隆</span><span>可试听</span></div>
+          <div class="cm-item-cmd">avatar profile · voice config/create/query/preview</div>
+        </div>
+        <div class="cm-item">
+          <div class="cm-item-name"><span>自建代码模板、上传与部署</span><span>开发者模式</span></div>
+          <div class="cm-item-cmd">high-code-avatar get / code upload / publish</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="cm-card">
+      <div class="cm-card-top">
+        <h2 class="cm-card-h">04 搜爆款</h2>
+        <span class="cm-badge cm-badge-ok">选题调研神器</span>
+      </div>
+      <div class="cm-goal">把 V3 搜索变成可视化选题台，筛选他人爆款、提取口播文案并送进 DSH 对话拆解。</div>
+      <div class="cm-list">
+        <div class="cm-item">
+          <div class="cm-item-name"><span>综合 / 视频 / 图文搜索</span><span>V3 筛选</span></div>
+          <div class="cm-item-cmd">search all · search video · search image-text</div>
+        </div>
+        <div class="cm-item">
+          <div class="cm-item-name"><span>达人账号与以图搜图</span><span>视觉搜索</span></div>
+          <div class="cm-item-cmd">search users · search vision</div>
+        </div>
+        <div class="cm-item">
+          <div class="cm-item-name"><span>提取他人爆款口播文本</span><span>拆解参考</span></div>
+          <div class="cm-item-cmd">high_quality_text · video text / parse</div>
+        </div>
+        <div class="cm-item">
+          <div class="cm-item-name"><span>一键发给 DeepSeek 拆解</span><span>DSH 联动</span></div>
+          <div class="cm-item-cmd">把爆款文案与数据送入当前对话</div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <div class="cm-foot">
+    <div class="cm-strip">
+      <b>顶栏全局区（极简双动作）</b>：仅保留 <code>+ 上传投稿</code>（进入专注单卡）与账号状态胶囊（未登录→弹二维码；已登录→显示昵称/粉丝数/权限健康度），搜索框回归「搜爆款」Tab 内。
+    </div>
+    <div class="cm-strip">
+      <b>视觉与封面图策略</b>：在作品、足迹、搜爆款中展示 3:4 竖版封面图（CLI 返回封面 URL，由 DSH Host 轻量代理规避防盗链；缺失时优雅降级占位）。
+    </div>
+    <div class="cm-strip">
+      <b>明确不做（V1 守住边界）</b>：不做定时自动发视频/自动刷屏回复、不支持群聊分身（CLI 限制）、不内置视频剪辑器、不暴露原始 JSON 与 Token。
+    </div>
+  </div>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1880,"height":640}}'>
+class Component extends DCLogic {
+  renderVals() {
+    return {};
+  }
+}
+</script>
+</body>
+</html>

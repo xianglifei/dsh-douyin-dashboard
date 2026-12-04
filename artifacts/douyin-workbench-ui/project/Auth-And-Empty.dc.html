@@ -1,0 +1,311 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>首次扫码登录与异常保底态</title>
+  <script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; }
+    .ae-root {
+      --bg: #ffffff;
+      --surface: #ffffff;
+      --border: rgba(0, 0, 0, .10);
+      --border-soft: rgba(0, 0, 0, .05);
+      --text: #0f1115;
+      --text-2: #61666b;
+      --text-3: #81858c;
+      --brand: #0f1115;
+      --on-brand: #ffffff;
+      --ok: #22c55e;
+      --ok-ink: #13552f;
+      --warn: #f59e0b;
+      --warn-ink: #7a4b06;
+      --err: #ec1313;
+      --err-ink: #a80f0f;
+      --dot: rgba(15, 17, 21, .14);
+      --shadow:
+        0 1px 2px rgba(15, 23, 42, .05),
+        0 12px 26px -14px rgba(15, 23, 42, .18),
+        0 30px 60px -30px rgba(15, 23, 42, .22),
+        inset 0 1px 0 rgba(255, 255, 255, .38);
+      --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, monospace;
+
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100vh;
+      background-color: var(--bg);
+      background-image: radial-gradient(circle, var(--dot) 1px, transparent 1.15px);
+      background-size: 22px 22px;
+      background-position: 11px 11px;
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
+      font-size: 13px;
+      line-height: 20px;
+    }
+    .ae-head {
+      flex: none;
+      height: 62px;
+      padding: 10px 20px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .ae-brand { display: flex; align-items: center; gap: 10px; }
+    .ae-mark {
+      width: 28px; height: 28px; border-radius: 8px;
+      display: grid; place-items: center;
+      background: var(--brand); color: var(--on-brand);
+    }
+    .ae-title { font-size: 15px; font-weight: 600; }
+    .ae-seg {
+      display: inline-flex; padding: 2px; border-radius: 9px;
+      background: rgba(128, 134, 142, .12);
+    }
+    .ae-seg-btn {
+      height: 26px; padding: 0 10px; border: 0; border-radius: 7px;
+      background: transparent; color: var(--text-2); font-size: 11.5px; cursor: pointer;
+    }
+    .ae-seg-on {
+      background: var(--surface); color: var(--text); font-weight: 600;
+      box-shadow: 0 1px 2px rgba(15,23,42,.12);
+    }
+    .ae-body {
+      flex: 1; min-height: 0;
+      padding: 0 20px 20px;
+      display: flex; gap: 22px;
+    }
+    .ae-card {
+      min-width: 0; min-height: 0;
+      display: flex; flex-direction: column;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+    .ae-left { flex: 0 0 264px; padding: 20px 18px; }
+    .ae-right { flex: 1; padding: 26px; overflow-y: auto; }
+    .ae-empty-mark {
+      width: 44px; height: 44px; border-radius: 13px;
+      display: grid; place-items: center;
+      background: rgba(15, 17, 21, .05);
+      color: var(--text-2);
+      margin-bottom: 12px;
+    }
+    .ae-h2 { margin: 0; font-size: 16px; line-height: 24px; font-weight: 600; }
+    .ae-desc { margin-top: 6px; font-size: 13px; color: var(--text-2); line-height: 20px; }
+    .ae-step-list {
+      margin-top: 18px; padding-top: 14px;
+      border-top: 1px solid var(--border-soft);
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .ae-step {
+      display: flex; gap: 8px; align-items: flex-start;
+      font-size: 12px; line-height: 18px; color: var(--text-2);
+    }
+    .ae-num {
+      width: 18px; height: 18px; border-radius: 999px; flex: none;
+      display: grid; place-items: center;
+      background: rgba(15, 17, 21, .07); color: var(--text);
+      font-size: 10.5px; font-weight: 600;
+    }
+    .ae-qr-box {
+      max-width: 380px; margin: 14px auto 0; text-align: center;
+    }
+    .ae-qr-frame {
+      width: 176px; height: 176px; margin: 18px auto 14px;
+      padding: 14px; border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #ffffff;
+      display: grid; place-items: center;
+    }
+    .ae-btn-primary {
+      height: 32px; padding: 0 14px; border: 0; border-radius: 8px;
+      background: var(--brand); color: var(--on-brand);
+      font-size: 12.5px; font-weight: 500; cursor: pointer;
+    }
+    .ae-btn-outline {
+      height: 30px; padding: 0 11px; border: 1px solid var(--border); border-radius: 8px;
+      background: var(--surface); color: var(--text);
+      font-size: 12.5px; cursor: pointer;
+    }
+    .ae-fail {
+      padding: 14px 16px; border-radius: 12px;
+      border: 1px solid rgba(236, 19, 19, .24);
+      background: rgba(236, 19, 19, .04);
+      margin-bottom: 18px;
+    }
+    .ae-fail-top {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .ae-fail-title { font-size: 13.5px; font-weight: 600; color: var(--err-ink); }
+    .ae-fail-mono {
+      margin-top: 9px; padding: 9px 11px; border-radius: 8px;
+      background: #ffffff; border: 1px solid var(--border-soft);
+      font-family: var(--mono); font-size: 11.5px; line-height: 17px; color: var(--text-2);
+    }
+    .ae-cached {
+      padding: 14px 16px; border-radius: 11px;
+      border: 1px solid var(--border-soft);
+      background: rgba(15, 17, 21, .025);
+    }
+    .ae-pill-ok {
+      display: inline-flex; align-items: center; gap: 4px;
+      height: 20px; padding: 0 8px; border-radius: 999px;
+      background: rgba(34, 197, 94, .13); color: var(--ok-ink);
+      font-size: 11px; font-weight: 500;
+    }
+  </style>
+</helmet>
+
+<div class="ae-root">
+  <header class="ae-head">
+    <div class="ae-brand">
+      <span class="ae-mark">
+        <svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+          <path d="M12.5 3.5v8.2a3.3 3.3 0 1 1-2.5-3.2"/>
+          <path d="M12.5 5.2c1.1 1.4 2.5 2.1 4 2.2"/>
+        </svg>
+      </span>
+      <span class="ae-title">抖音工作台</span>
+    </div>
+
+    <div class="ae-seg">
+      <button class="{{btnAuthCls}}" onClick="{{pickAuth}}">首次扫码空态</button>
+      <button class="{{btnFailCls}}" onClick="{{pickFail}}">失败保底态</button>
+    </div>
+  </header>
+
+  <div class="ae-body">
+    <!-- 左卡始终保留（空状态不塌缩） -->
+    <section class="ae-card ae-left">
+      <div class="ae-empty-mark">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+          <rect x="3" y="3" width="6" height="6" rx="1.5"/>
+          <rect x="11" y="3" width="6" height="6" rx="1.5"/>
+          <rect x="3" y="11" width="6" height="6" rx="1.5"/>
+          <path d="M11 14h6M14 11v6"/>
+        </svg>
+      </div>
+      <h2 class="ae-h2">连上抖音后能做什么？</h2>
+      <div class="ae-desc">所有高频能力都收进 4 个直观场景。</div>
+
+      <div class="ae-step-list">
+        <div class="ae-step">
+          <span class="ae-num">1</span>
+          <span><b>作品</b>：看作品数据、查评论区与二级回复、AI 拟回复、确认后投稿</span>
+        </div>
+        <div class="ae-step">
+          <span class="ae-num">2</span>
+          <span><b>足迹</b>：把收藏、点赞和观看记录变成选题灵感库</span>
+        </div>
+        <div class="ae-step">
+          <span class="ae-num">3</span>
+          <span><b>AI 分身</b>：开关三大场景、改人设、克隆音色、部署自建代码</span>
+        </div>
+        <div class="ae-step">
+          <span class="ae-num">4</span>
+          <span><b>搜爆款</b>：V3 搜视频/图文/以图搜图，一键送进对话拆解</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 右卡：根据状态切换 -->
+    <section class="ae-card ae-right">
+      <sc-if value="{{isAuth}}" hint-placeholder-val="{{true}}">
+        <div class="ae-qr-box">
+          <h2 class="ae-h2" style="margin-top: 10px;">用抖音「扫一扫」完成授权</h2>
+          <div class="ae-desc">授权凭据由本机 Keychain 安全保存<br>插件不上传、不打印任何 Token</div>
+
+          <div class="ae-qr-frame">
+            <svg width="144" height="144" viewBox="0 0 144 144" fill="none">
+              <rect x="8" y="8" width="38" height="38" rx="4" stroke="#0f1115" stroke-width="5"/>
+              <rect x="20" y="20" width="14" height="14" rx="2" fill="#0f1115"/>
+              <rect x="98" y="8" width="38" height="38" rx="4" stroke="#0f1115" stroke-width="5"/>
+              <rect x="110" y="20" width="14" height="14" rx="2" fill="#0f1115"/>
+              <rect x="8" y="98" width="38" height="38" rx="4" stroke="#0f1115" stroke-width="5"/>
+              <rect x="20" y="110" width="14" height="14" rx="2" fill="#0f1115"/>
+              <rect x="60" y="14" width="10" height="10" fill="#0f1115"/>
+              <rect x="74" y="26" width="10" height="10" fill="#0f1115"/>
+              <rect x="58" y="42" width="14" height="14" fill="#0f1115"/>
+              <rect x="80" y="54" width="12" height="12" fill="#0f1115"/>
+              <rect x="14" y="62" width="12" height="12" fill="#0f1115"/>
+              <rect x="34" y="68" width="14" height="14" fill="#0f1115"/>
+              <rect x="62" y="72" width="16" height="16" fill="#0f1115"/>
+              <rect x="104" y="62" width="14" height="14" fill="#0f1115"/>
+              <rect x="122" y="82" width="12" height="12" fill="#0f1115"/>
+              <rect x="62" y="104" width="14" height="14" fill="#0f1115"/>
+              <rect x="86" y="100" width="14" height="14" fill="#0f1115"/>
+              <rect x="108" y="114" width="22" height="18" fill="#0f1115"/>
+              <rect x="78" y="122" width="16" height="12" fill="#0f1115"/>
+            </svg>
+          </div>
+
+          <div style="display: flex; justify-content: center; gap: 8px;">
+            <button class="ae-btn-primary" onClick="{{checkLogin}}">{{checkText}}</button>
+            <button class="ae-btn-outline" onClick="{{refreshQr}}">刷新二维码</button>
+          </div>
+
+          <div class="ae-desc" style="margin-top: 14px; font-size: 11.5px;">
+            申请 23 项默认权限（作品、评论、V3 搜索、足迹、AI 分身）；仅缺无关写权限时不强制重登。
+          </div>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{isFail}}" hint-placeholder-val="{{false}}">
+        <div class="ae-fail">
+          <div class="ae-fail-top">
+            <span class="ae-fail-title">刷新作品列表失败：Access Token 续期超时</span>
+            <button class="ae-btn-outline" onClick="{{retryFail}}">手动重试</button>
+          </div>
+          <div class="ae-fail-mono">REQUEST_TIMEOUT · stage=token_refresh · elapsed=15.0s · LogID=20261204204011A9F2（写操作不自动重试，请先核对状态）</div>
+        </div>
+
+        <div class="ae-cached">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px;">
+            <b>上一次成功加载的内容（完整保留，不白屏）</b>
+            <span style="font-size: 11.5px; color: var(--text-2);">缓存于 12 分钟前</span>
+          </div>
+          <div class="ae-desc" style="margin-top: 0;">
+            <b>《用 DSH 插件把飞书妙记做成自动工作台》</b><br/>
+            播放 3.4w · 点赞 1,240 · 评论 18 · 最近同步的互动数据与评论列表仍可浏览。
+          </div>
+        </div>
+      </sc-if>
+    </section>
+  </div>
+</div>
+</x-dc>
+
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":820,"height":760}}'>
+class Component extends DCLogic {
+  constructor(props) {
+    super(props);
+    this.state = { mode: 'auth', checked: false };
+  }
+  renderVals() {
+    const { mode, checked } = this.state;
+    return {
+      isAuth: mode === 'auth',
+      isFail: mode === 'fail',
+      btnAuthCls: mode === 'auth' ? 'ae-seg-btn ae-seg-on' : 'ae-seg-btn',
+      btnFailCls: mode === 'fail' ? 'ae-seg-btn ae-seg-on' : 'ae-seg-btn',
+      checkText: checked ? '已核对：等待手机端确认…' : '我已扫码，核对登录',
+      pickAuth: () => this.setState({ mode: 'auth' }),
+      pickFail: () => this.setState({ mode: 'fail' }),
+      checkLogin: () => this.setState({ checked: !checked }),
+      refreshQr: () => this.setState({ checked: false }),
+      retryFail: () => this.setState({ mode: 'auth' })
+    };
+  }
+}
+</script>
+</body>
+</html>
