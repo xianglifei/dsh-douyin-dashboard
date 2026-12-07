@@ -1,5 +1,7 @@
 # dsh-douyin-dashboard · 抖音工作台
 
+> 线上介绍页：<https://xianglifei.github.io/dsh-douyin-dashboard/>
+
 > [!WARNING]
 > **项目状态说明（已停更 / 能力不可用）**
 >
