@@ -1,8 +1,13 @@
 # dsh-douyin-dashboard · 抖音工作台
 
-DeepSeek Harness（DSH）Web 插件——将本地 `douyin-open-cli`（v1.0.4）的全部 9 组命令、38 条子命令重构为普通用户一眼看懂、可直接点选操作的可视化工作台，并深度打通 DSH 对话上下文。
+> [!WARNING]
+> **项目状态说明（已停更 / 能力不可用）**
+>
+> 本版本的 DSH 插件设计方案与交互原型基于 `douyin-open-cli` **v1.0.4**（9 组命令、38 条子命令）制作。目前官方 `douyin-open-cli` 已升级至 **v1.0.12**，由于大部分开放接口已不再对外开放（当前仅保留 `auth`、`video list/text/parse`、`user favorites`、`self update` 等少量基础只读能力），**本项目中的核心功能已无法继续使用**。
+>
+> 本仓库现仅保留作为产品方案与交互原型归档，供设计参考。
 
-> 当前阶段：**产品方案与交互原型已定稿**，暂未进入真实插件代码实现。
+DeepSeek Harness（DSH）Web 插件——原计划将本地 `douyin-open-cli`（v1.0.4）的全部 9 组命令、38 条子命令重构为普通用户一眼看懂、可直接点选操作的可视化工作台，并深度打通 DSH 对话上下文。
 
 ![抖音工作台界面原型预览](doc/预览%20-%20抖音工作台界面原型%20-%202026-12-04.png)
 
@@ -15,7 +20,9 @@ DeepSeek Harness（DSH）Web 插件——将本地 `douyin-open-cli`（v1.0.4）
 
 使用 Open Artifact 打开 `artifacts/douyin-workbench-ui` 即可在浏览器中查看、交互（点击画板右上角 **Play**）或继续批注修改。
 
-## 后续开发路线
+## 原后续开发路线（已暂停）
+
+> 因 `douyin-open-cli` 升级至 v1.0.12 后相关接口不再开放，以下开发计划已暂停：
 
 1. 在本地完成 `douyin-open-cli auth login` 真实扫码授权，实测各接口返回字段（特别是封面 URL 与分身状态结构）。
 2. 沿用 DSH 插件零构建单文件骨架（`package.json` + `cordis.patch.yml` + `index.js` + `client.js`）启动 V1 实现。

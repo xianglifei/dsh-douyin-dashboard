@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>抖音工作台 · 把 38 条命令行收进一张 DSH 工作台</title>
+<meta name="description" content="DeepSeek Harness（DSH）插件设计方案与交互原型归档。基于 douyin-open-cli v1.0.4 的 9 组 38 条子命令设计；因官方 CLI 升级至 v1.0.12 后接口不再开放，当前已暂停开发、供设计参考。">
+<meta name="theme-color" content="#ffffff">
+<link rel="canonical" href="https://xianglifei.github.io/dsh-douyin-dashboard/">
+<link rel="icon" href="assets/icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="抖音工作台">
+<meta property="og:title" content="抖音工作台 · 把 38 条命令行收进一张工作台">
+<meta property="og:description" content="基于 douyin-open-cli v1.0.4 设计的 DSH 插件方案与交互原型归档（v1.0.12 接口收缩后已暂停实现）。">
+<meta property="og:image" content="https://xianglifei.github.io/dsh-douyin-dashboard/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:url" content="https://xianglifei.github.io/dsh-douyin-dashboard/">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="抖音工作台 · 把 38 条命令行收进一张工作台">
+<meta name="twitter:description" content="基于 douyin-open-cli v1.0.4 设计的 DSH 插件方案与交互原型归档（v1.0.12 接口收缩后已暂停实现）。">
+<meta name="twitter:image" content="https://xianglifei.github.io/dsh-douyin-dashboard/og.png">
+
+<script>
+  (function () {
+    document.documentElement.classList.add('js');
+    setTimeout(function () {
+      if (!window.__siteReady) document.documentElement.classList.remove('js');
+    }, 2500);
+  })();
+</script>
+</head>
+<body>
+
+<a class="skip-link" href="#main">跳到正文</a>
+
+<svg class="sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-note" viewBox="0 0 24 24">
+    <path d="M14 4.5v10.2a3.6 3.6 0 1 1-2.5-3.4v2.3a1.4 1.4 0 1 0 1 1.3V4.5h1.5c.4 2.1 1.9 3.5 3.9 3.8v2c-1.5-.1-2.9-.8-3.9-1.9" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-arrow-down" viewBox="0 0 24 24">
+    <path d="M12 5v13M6.5 12.5L12 18l5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-arrow-right" viewBox="0 0 24 24">
+    <path d="M5 12h13M13 6.5l5.5 5.5L13 17.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-check" viewBox="0 0 24 24">
+    <path d="M5 12.5l4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24">
+    <circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M12 7.8v4.8" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+    <circle cx="12" cy="16.2" r="1" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-github" viewBox="0 0 24 24">
+    <path d="M12 2.6a9.4 9.4 0 0 0-3 18.3c.5.1.6-.2.6-.5v-1.7c-2.6.6-3.1-1.1-3.1-1.1-.4-1.1-1-1.4-1-1.4-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.5 2.3 1.1 2.8.8.1-.6.3-1.1.6-1.3-2.1-.2-4.3-1-4.3-4.6 0-1 .4-1.9 1-2.5-.1-.2-.4-1.2.1-2.5 0 0 .8-.3 2.6 1a9 9 0 0 1 4.7 0c1.8-1.3 2.6-1 2.6-1 .5 1.3.2 2.3.1 2.5.6.6 1 1.5 1 2.5 0 3.6-2.2 4.4-4.3 4.6.3.3.6.9.6 1.9v2.8c0 .3.2.6.6.5A9.4 9.4 0 0 0 12 2.6Z" fill="currentColor"/>
+  </symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24">
+    <rect x="8.5" y="8.5" width="11" height="11" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M15.5 5.5h-9a2 2 0 0 0-2 2v9" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="i-video" viewBox="0 0 24 24">
+    <rect x="4" y="5.5" width="16" height="13" rx="2.2" fill="none" stroke="currentColor" stroke-width="1.5"/>
+    <path d="M10.2 9.4l4.8 2.6-4.8 2.6V9.4Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-bookmark" viewBox="0 0 24 24">
+    <path d="M6.5 4.5h11v15l-5.5-3.6-5.5 3.6v-15Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24">
+    <path d="M12 3.5l1.7 4.8 4.8 1.7-4.8 1.7L12 16.5l-1.7-4.8L5.5 10l4.8-1.7L12 3.5Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+  </symbol>
+  <symbol id="i-search" viewBox="0 0 24 24">
+    <circle cx="10.8" cy="10.8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.6"/>
+    <path d="M15.5 15.5l4.2 4.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<header class="nav" id="nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="抖音工作台首页">
+      <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg></span>
+      <span class="brand-name">抖音工作台</span>
+      <span class="brand-meta">DSH ARCHIVE</span>
+    </a>
+    <nav class="nav-links" aria-label="页面导航">
+      <a href="#what">设计初衷</a>
+      <a href="#scenes">四大场景</a>
+      <a href="#guard">安全闸门</a>
+      <a href="#preview">本地预览</a>
+      <a href="#limits">现状与边界</a>
+    </nav>
+    <div class="nav-actions">
+      <a class="icon-btn" href="https://github.com/xianglifei/dsh-douyin-dashboard" target="_blank" rel="noreferrer" aria-label="GitHub 仓库">
+        <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>
+      </a>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <!-- 1. Hero -->
+  <section class="hero" id="top">
+    <div class="wrap hero-inner">
+      <div class="eyebrow reveal">
+        <span class="eyebrow-dot" aria-hidden="true"></span>
+        <span>DESIGN ARCHIVE</span>
+        <span class="slash" aria-hidden="true">/</span>
+        <span class="mono">v1.0.4 → v1.0.12 已停更</span>
+      </div>
+      <h1 class="reveal">把 38 条命令行，<br>收进一张工作台。</h1>
+      <p class="hero-lead reveal">原本为 DeepSeek Harness（DSH）设计的抖音可视化插件：把 <code>douyin-open-cli</code> v1.0.4 的 9 组命令重构成四个直观场景，并把任意视频的数据、评论与文字稿一键送进 AI 对话。</p>
+      <div class="hero-actions reveal">
+        <a class="btn btn-primary" href="#scenes">查看设计方案<svg class="icon" aria-hidden="true"><use href="#i-arrow-down"/></svg></a>
+        <a class="btn btn-ghost" href="https://github.com/xianglifei/dsh-douyin-dashboard" target="_blank" rel="noreferrer">
+          <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>GitHub 仓库
+        </a>
+      </div>
+
+      <div class="archive-banner reveal" role="note" aria-label="项目停更说明">
+        <span class="archive-banner-icon"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg></span>
+        <div class="archive-banner-body">
+          <strong>当前项目能力已无法继续使用（归档说明）：</strong>本方案与交互原型基于 <code>douyin-open-cli</code> <code>v1.0.4</code>（9 组命令、38 条子命令）制作；目前官方 CLI 已升级至 <code>v1.0.12</code>，大部分开放接口已不再对外开放（仅余少量只读命令），因此本项目已暂停代码实现，仅保留作为 DSH 插件设计与原型归档。
+        </div>
+      </div>
+    </div>
+
+    <figure class="wrap hero-figure reveal">
+      <div class="shot">
+        <img src="assets/prototype-canvas.png" width="1440" height="900" alt="抖音工作台 Open Artifact 交互原型画布：包含主工作台、首次扫码空态与失败保底态、38 条命令能力全景映射图">
+      </div>
+      <figcaption class="figure-cap">
+        <span class="cap-check"><svg class="icon" aria-hidden="true"><use href="#i-alert"/></svg>示意 · Open Artifact 交互原型画布（非线上运行截图）</span>
+        <span class="cap-meta mono">1440 × 900 · 3 BOARDS</span>
+      </figcaption>
+    </figure>
+  </section>
+
+  <!-- 2. 以前 / 现在 -->
+  <section class="section" id="what">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <div class="section-kicker"><span class="mono">01</span><span class="rule" aria-hidden="true"></span>设计初衷</div>
+        <h2>命令按 API 分组，<br>但人按场景干活。</h2>
+        <p class="section-lead"><code>douyin-open-cli</code> v1.0.4 覆盖了作品、评论、搜索、足迹与 AI 分身共 38 条子命令和 23 项权限 scope，但在终端里很难一眼看清自己能拿它做什么。</p>
+      </header>
+
+      <div class="compare">
+        <div class="compare-card compare-before reveal">
+          <div class="compare-head"><span class="mono">CLI v1.0.4</span><span class="compare-title">直接用命令行</span></div>
+          <ul class="plain-list">
+            <li>9 组资源命令、38 条子命令，普通用户记不住入口和参数</li>
+            <li>作品数据、评论和文字稿全在 JSON 里，看不到竖屏封面与上下文</li>
+            <li>想让 AI 帮写回复或拆解爆款，得手工复制字段再粘回对话</li>
+            <li>投稿、改人设、部署代码等写操作缺少统一的前置确认闸门</li>
+          </ul>
+        </div>
+        <div class="compare-card compare-after reveal">
+          <div class="compare-head"><span class="mono">DSH WORKBENCH</span><span class="compare-title">工作台设计方案</span></div>
+          <ul class="check-list">
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>按使用频率收进 4 个固定场景 Tab：作品、足迹、AI 分身、搜爆款</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>以 3:4 竖屏封面卡片墙为主视觉，去掉冗余表格感</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>任意视频右上角统一「在抖音打开 ↗ / 发给 AI 分析」双按钮</li>
+            <li><svg class="icon" aria-hidden="true"><use href="#i-check"/></svg>高风险写操作全部走显式二次确认，超时绝不自动重发</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. 四大场景 -->
+  <section class="section" id="scenes">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <div class="section-kicker"><span class="mono">02</span><span class="rule" aria-hidden="true"></span>四大场景</div>
+        <h2>38 条子命令，<br>收进四个固定入口。</h2>
+        <p class="section-lead">左卡顶部采用分段控件固定 4 个场景；顶栏只保留「+ 上传投稿」与账号状态胶囊，避免非搜索场景下的界面噪音。</p>
+      </header>
+
+      <div class="steps reveal">
+        <article class="step">
+          <div class="step-top"><span class="step-num mono">01</span><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-video"/></svg></span></div>
+          <h3>作品</h3>
+          <p>双列 3:4 封面网格、2×2 核心互动数据、评论与二级回复；行内「回复 TA」支持 AI 拟回复，投稿展开专注单卡。</p>
+          <div class="step-cmds">video list/get · comment * · publish</div>
+        </article>
+        <article class="step">
+          <div class="step-top"><span class="step-num mono">02</span><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-bookmark"/></svg></span></div>
+          <h3>足迹</h3>
+          <p>聚合我的收藏、点赞、观看与直播历史及搜索词；点击任意封面原地进入详情页并提取完整语音文字稿。</p>
+          <div class="step-cmds">user favorites/likes · history *</div>
+        </article>
+        <article class="step">
+          <div class="step-top"><span class="step-num mono">03</span><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-spark"/></svg></span></div>
+          <h3>AI 分身</h3>
+          <p>评论、AI 聊天、私聊三场景独立开关，支持官方托管与自建代码热切换，覆盖人设审核、音色克隆与 ZIP 部署。</p>
+          <div class="step-cmds">avatar * · high-code-avatar *</div>
+        </article>
+        <article class="step">
+          <div class="step-top"><span class="step-num mono">04</span><span class="step-icon"><svg class="icon" aria-hidden="true"><use href="#i-search"/></svg></span></div>
+          <h3>搜爆款</h3>
+          <p>内置综合、视频、图文、用户与以图搜图筛选，直接展示服务端 <code>high_quality_text</code> 并一键交给 AI 拆解。</p>
+          <div class="step-cmds">search all/video/vision · text</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. 安全闸门与保底态 -->
+  <section class="section" id="guard">
+    <div class="wrap split">
+      <div class="split-copy">
+        <header class="section-head reveal">
+          <div class="section-kicker"><span class="mono">03</span><span class="rule" aria-hidden="true"></span>交互与安全规范</div>
+          <h2>空态不塌缩，<br>写操作绝不自动重试。</h2>
+          <p class="section-lead">这是整个设计方案里最坚持的工程约束：界面要让人敢点，就必须把不可逆操作和网络异常的边界摆在明面上。</p>
+        </header>
+        <ul class="points reveal">
+          <li><strong>失败不白屏。</strong>接口超时或 Token 续期失败时，完整保留上一次成功加载的缓存内容，仅在顶部贴出 mono 报错摘要与 <code>LogID</code>。</li>
+          <li><strong>超时不盲目重发。</strong>遇到 <code>REQUEST_TIMEOUT</code> 或 <code>WRITE_OUTCOME_UNKNOWN</code>，先调只读接口核对真实状态，杜绝重复投稿或重复发评。</li>
+          <li><strong>扫码空态保留双卡骨架。</strong>未登录时左卡说明四大场景能力，右卡展示非阻塞二维码与手动核对按钮，不把画布塌成空白页。</li>
+        </ul>
+      </div>
+      <div class="split-visual reveal">
+        <div class="mock" aria-label="失败保底态原型示意">
+          <div class="mock-head">
+            <div>
+              <div class="mock-eyebrow mono">PROTOTYPE MOCK · FAILURE STATE</div>
+              <div class="mock-title">失败保底态（保留缓存）</div>
+            </div>
+            <span class="chip chip-warn">不自动重试</span>
+          </div>
+          <div class="mock-body">
+            <div class="mock-alert">
+              <div class="mock-alert-title">刷新作品列表失败：Access Token 续期超时</div>
+              <div class="mock-alert-mono">REQUEST_TIMEOUT · stage=token_refresh · elapsed=15.0s · LogID=20261204204011A9F2</div>
+            </div>
+            <div class="mock-cache">
+              <div class="mock-cache-top">
+                <span>上一次成功加载的内容（完整保留）</span>
+                <span class="mono" style="font-weight:400;color:var(--text-3);">12 分钟前</span>
+              </div>
+              <div class="mock-cache-sub">作品封面、2×2 互动数据与评论区缓存仍可正常浏览，点击右侧手动核对或重试。</div>
+            </div>
+            <div class="mock-actions">
+              <span class="mono">Keychain 凭据 · 严禁打印 Token</span>
+              <div class="mock-btns">
+                <span class="mock-btn">在抖音打开 ↗</span>
+                <span class="mock-btn mock-btn-dark">发给 AI 分析</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. 本地预览原型 + 版本变迁对照 -->
+  <section class="section" id="preview">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <div class="section-kicker"><span class="mono">04</span><span class="rule" aria-hidden="true"></span>本地预览与版本对照</div>
+        <h2>克隆仓库，<br>在本地点开交互原型。</h2>
+        <p class="section-lead">项目尚未进入生产代码实现，但仓库里完整保留了可交互的 Open Artifact 画布与 127 行设计方案文档，可随时本地打开查看。</p>
+      </header>
+
+      <div class="install-grid">
+        <div class="install-steps reveal">
+          <div class="install-step">
+            <div class="install-num mono">1</div>
+            <div class="install-body">
+              <h3>克隆仓库到本地</h3>
+              <p>包含完整设计方案、预览图与 Open Artifact 交互原型画布。</p>
+              <div class="code">
+                <code>git clone https://github.com/xianglifei/dsh-douyin-dashboard.git</code>
+                <button class="copy-btn" type="button" data-copy="git clone https://github.com/xianglifei/dsh-douyin-dashboard.git" aria-label="复制克隆命令"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>复制</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="install-step">
+            <div class="install-num mono">2</div>
+            <div class="install-body">
+              <h3>用 Open Artifact 打开原型目录</h3>
+              <p>目录内含主工作台、扫码空态/失败态与 38 条命令映射图三个画板。</p>
+              <div class="code">
+                <code>artifacts/douyin-workbench-ui</code>
+                <button class="copy-btn" type="button" data-copy="artifacts/douyin-workbench-ui" aria-label="复制原型路径"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg><span>复制</span></button>
+              </div>
+            </div>
+          </div>
+          <div class="install-step">
+            <div class="install-num mono">3</div>
+            <div class="install-body">
+              <h3>点击 Play 体验交互</h3>
+              <p>可在浏览器中切换 4 大场景 Tab、展开新建投稿单卡、测试评论区 AI 拟回复和深浅主题。</p>
+            </div>
+          </div>
+        </div>
+
+        <aside class="config-card reveal" aria-label="douyin-open-cli 版本能力对照">
+          <div class="config-head"><span class="mono">douyin-open-cli 能力变迁</span><span class="chip chip-warn">v1.0.4 → v1.0.12</span></div>
+          <pre class="config-code"><code><span class="c"># 原设计底座：v1.0.4（9 组 · 38 条子命令）</span>
+<span class="k">auth</span>            login / status / logout
+<span class="k">video</span>           list / get / text / <span class="del">upload / publish</span>
+<span class="k">comment</span>         <span class="del">list / reply-list / create / reply</span>
+<span class="k">search</span>          <span class="del">all / video / image-text / users / vision</span>
+<span class="k">user &amp; history</span>  favorites / <span class="del">likes / history * / mutuals</span>
+<span class="k">avatar</span>          <span class="del">biz / profile / voice / high-code-avatar</span>
+
+<span class="c"># 当前官方最新：v1.0.12（4 组 · 8 条子命令）</span>
+<span class="ok">仅保留</span>  auth · video list/text/parse · user favorites · self update</code></pre>
+          <div class="config-foot">由于上述标红接口不再对外开放，工作台核心能力已无法继续使用。</div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. 现状与明确不做 -->
+  <section class="section" id="limits">
+    <div class="wrap">
+      <header class="section-head reveal">
+        <div class="section-kicker"><span class="mono">05</span><span class="rule" aria-hidden="true"></span>现状与边界</div>
+        <h2>说清楚现在能做什么，<br>以及本来就不做什么。</h2>
+        <p class="section-lead">既交代项目因上游接口收缩而暂停的现实，也保留原方案里的「明确不做」清单。</p>
+      </header>
+
+      <div class="limits reveal">
+        <article class="limit">
+          <span class="limit-tag limit-tag-warn mono">STATUS 01</span>
+          <h3>上游接口已不再开放</h3>
+          <p>本方案基于 <code>douyin-open-cli</code> v1.0.4 设计；官方升级至 v1.0.12 后仅余少量只读能力，原定功能已不可用。</p>
+        </article>
+        <article class="limit">
+          <span class="limit-tag limit-tag-warn mono">STATUS 02</span>
+          <h3>仅保留方案与交互原型</h3>
+          <p>仓库包含设计文档与 Open Artifact 可交互原型，暂未进入真实 DSH 插件代码实现阶段。</p>
+        </article>
+        <article class="limit">
+          <span class="limit-tag mono">LIMIT 03</span>
+          <h3>不做无人值守自动群发</h3>
+          <p>不支持定时自动发视频或批量刷评，所有对外写入动作都要求人工显式确认。</p>
+        </article>
+        <article class="limit">
+          <span class="limit-tag mono">LIMIT 04</span>
+          <h3>不支持群聊 AI 分身</h3>
+          <p>遵循原 CLI 能力边界，明确禁止 <code>im_group_chat</code> 场景，仅覆盖评论、AI 聊天与私聊。</p>
+        </article>
+        <article class="limit">
+          <span class="limit-tag mono">LIMIT 05</span>
+          <h3>不内置剪辑与转码器</h3>
+          <p>不在插件里做视频剪辑、转码或封面 P 图，投稿流程只处理文件上传与封面帧选择。</p>
+        </article>
+        <article class="limit">
+          <span class="limit-tag mono">LIMIT 06</span>
+          <h3>不暴露 Token 与原始工程字段</h3>
+          <p>设计规范要求凭据由本机 Keychain 管理，日常界面隐藏 <code>voice_id</code>、<code>BizId</code> 与原始 JSON。</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta" id="start">
+    <div class="wrap cta-inner reveal">
+      <div class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span><span class="mono">DESIGN ARCHIVE · 2026</span></div>
+      <h2>能力停在接口之前，<br>设计留给下一次出发。</h2>
+      <p>完整的产品方案、能力映射与交互画布均已开源归档，欢迎查阅或复用其中的 DSH 卡片设计规范。</p>
+      <div class="cta-actions">
+        <a class="btn btn-primary" href="https://github.com/xianglifei/dsh-douyin-dashboard/blob/main/doc/%E8%AE%BE%E8%AE%A1%E6%96%B9%E6%A1%88%20-%20%E6%8A%96%E9%9F%B3%E5%B7%A5%E4%BD%9C%E5%8F%B0%20-%202026-12-04.md" target="_blank" rel="noreferrer">阅读设计方案<svg class="icon" aria-hidden="true"><use href="#i-arrow-right"/></svg></a>
+        <a class="btn btn-ghost" href="https://github.com/xianglifei/dsh-douyin-dashboard" target="_blank" rel="noreferrer"><svg class="icon" aria-hidden="true"><use href="#i-github"/></svg>查看仓库源码</a>
+      </div>
+      <div class="cta-note">
+        <span class="mono">BASED ON douyin-open-cli v1.0.4</span>
+        <span class="mono">UPSTREAM v1.0.12</span>
+        <span class="mono">DSH WEB PLUGIN</span>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="footer">
+  <div class="wrap footer-inner">
+    <div class="footer-brand">
+      <span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-note"/></svg></span>
+      <div>
+        <div class="footer-title">抖音工作台</div>
+        <div class="footer-sub">DeepSeek Harness 插件设计方案与交互原型归档</div>
+      </div>
+    </div>
+    <nav class="footer-links" aria-label="页脚导航">
+      <a href="https://github.com/xianglifei/dsh-douyin-dashboard#readme" target="_blank" rel="noreferrer">README</a>
+      <a href="https://github.com/xianglifei/dsh-douyin-dashboard/blob/main/doc/%E8%AE%BE%E8%AE%A1%E6%96%B9%E6%A1%88%20-%20%E6%8A%96%E9%9F%B3%E5%B7%A5%E4%BD%9C%E5%8F%B0%20-%202026-12-04.md" target="_blank" rel="noreferrer">设计方案</a>
+      <a href="https://github.com/xianglifei/dsh-douyin-dashboard" target="_blank" rel="noreferrer">GitHub</a>
+    </nav>
+    <div class="footer-meta mono">© 2026 xianglifei · DSH WEB PLUGIN ARCHIVE</div>
+  </div>
+</footer>
+
+<script src="app.js"></script>
+</body>
+</html>
